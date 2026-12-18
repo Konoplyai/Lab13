@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Товар — Грядка</title>
+  <meta name="description" content="Сторінка товару інтернет-магазину «Грядка»: характеристики, опис, фасування й ціни, форма відгуку.">
+  <meta name="author" content="Конопля Іван, ІН-42/1">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <script type="module" src="./js/details-page.js"></script>
+  <script type="module" src="./js/feedback.js"></script>
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+  <header class="site-header page__header" id="top">
+    <p class="site-header__brand">
+      <a href="./index.html" class="site-header__logo">Грядка</a> — інтернет-магазин товарів для саду й городу
+    </p>
+    <nav class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a href="./index.html">Каталог</a></li>
+        <li><a href="./about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search-form" action="./index.html" method="get" role="search" aria-label="Пошук товарів">
+      <label class="visually-hidden" for="site-search">Пошук товарів за назвою</label>
+      <input class="search-form__input" type="search" id="site-search" name="query" placeholder="Пошук товарів" autocomplete="off">
+      <button class="button button--primary search-form__button" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main class="product-page page__main" id="main">
+    <nav class="breadcrumbs" aria-label="Хлібні крихти">
+      <ol class="breadcrumbs__list">
+        <li><a href="./index.html">Каталог</a></li>
+        <li class="breadcrumbs__category"><a href="./index.html">Категорія</a></li>
+        <li><a class="breadcrumbs__current" href="./details.html" aria-current="page">Товар</a></li>
+      </ol>
+    </nav>
+
+    <div class="product-page__content" id="product-root">
+      <p class="product-page__loading">Завантаження товару…</p>
+    </div>
+    <noscript>
+      <p class="catalog__noscript">Сторінка товару будується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="./index.html">каталогу</a>.</p>
+    </noscript>
+
+    <template id="product-template">
+      <article class="product">
+        <h1 class="product__title"></h1>
+
+        <nav class="page-toc" aria-labelledby="page-toc-title">
+          <h2 id="page-toc-title">На цій сторінці</h2>
+          <ul class="page-toc__list">
+            <li><a href="#characteristics">Характеристики</a></li>
+            <li><a href="#description">Опис</a></li>
+            <li><a href="#packaging">Фасування й ціни</a></li>
+            <li><a href="#review">Відгук</a></li>
+          </ul>
+        </nav>
+
+        <figure class="product__figure">
+          <picture>
+            <source type="image/webp" srcset="./images/favicon.svg" sizes="(max-width: 840px) 100vw, 800px">
+            <img class="product__image" src="./images/favicon.svg" sizes="(max-width: 840px) 100vw, 800px" width="800" height="600" alt="">
+          </picture>
+        </figure>
+
+        <section class="product__section product__characteristics" id="characteristics" aria-labelledby="characteristics-title">
+          <h2 id="characteristics-title">Характеристики</h2>
+          <dl class="product__details"></dl>
+        </section>
+
+        <section class="product__section" id="description" aria-labelledby="description-title">
+          <h2 id="description-title">Опис</h2>
+          <p class="product__description"></p>
+        </section>
+
+        <section class="product__section" id="packaging" aria-labelledby="packaging-title">
+          <h2 id="packaging-title">Фасування й ціни</h2>
+          <div class="table-scroll" role="region" aria-labelledby="packaging-title" tabindex="0">
+            <table class="data-table">
+              <caption></caption>
+              <thead>
+                <tr>
+                  <th scope="col">Фасування</th>
+                  <th scope="col">Вміст</th>
+                  <th scope="col" class="data-table__num">Ціна</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+          <section class="product__section review" id="review" aria-labelledby="review-title">
+            <h2 id="review-title">Відгук</h2>
+            <p>Поділіться враженнями про товар: як зійшло насіння, як прижився саджанець, чи зручний інструмент. Поля з позначкою «обов'язково» потрібно заповнити.</p>
+            <div class="error-summary" id="review-form-errors" tabindex="-1" hidden></div>
+            <p class="form__status" id="review-form-status" aria-live="polite"></p>
+            <form class="form review-form" id="review-form" action="./details.html" method="get">
+              <input type="hidden" name="id" value="">
+              <input type="hidden" name="productId" value="">
+              <p class="form__field">
+                <label class="form__label" for="review-name">Ім'я</label>
+                <input class="form__input" type="text" id="review-name" name="authorName" maxlength="60" autocomplete="name" aria-describedby="review-name-error">
+                <span class="form__error" id="review-name-error"></span>
+              </p>
+              <p class="form__field">
+                <label class="form__label" for="review-email">Електронна пошта (обов'язково)</label>
+                <input class="form__input" type="email" id="review-email" name="email" required autocomplete="email" data-missing-message="Вкажіть електронну пошту: на неї ми відповімо на відгук" aria-describedby="review-email-hint review-email-error">
+                <span class="form__hint" id="review-email-hint">Не публікується, потрібна лише для зворотного зв'язку.</span>
+                <span class="form__error" id="review-email-error"></span>
+              </p>
+              <p class="form__field">
+                <label class="form__label" for="review-phone">Телефон</label>
+                <input class="form__input" type="tel" id="review-phone" name="phone" pattern="\+380[0-9]{9}" autocomplete="tel" data-pattern-message="Телефон: +380 і дев'ять цифр без пробілів, наприклад +380501234567" aria-describedby="review-phone-hint review-phone-error">
+                <span class="form__hint" id="review-phone-hint">Необов'язково. Формат: +380 і дев'ять цифр без пробілів, наприклад +380501234567.</span>
+                <span class="form__error" id="review-phone-error"></span>
+              </p>
+              <fieldset class="form__group">
+                <legend class="form__legend">Оцінка (обов'язково)</legend>
+                <div class="form__options">
+                  <span class="form__option">
+                    <input class="form__check" type="radio" id="review-rating-1" name="rating" value="1" required data-missing-message="Оберіть оцінку від 1 до 5" aria-describedby="review-rating-error">
+                    <label for="review-rating-1">1 — погано</label>
+                  </span>
+                  <span class="form__option">
+                    <input class="form__check" type="radio" id="review-rating-2" name="rating" value="2" aria-describedby="review-rating-error">
+                    <label for="review-rating-2">2</label>
+                  </span>
+                  <span class="form__option">
+                    <input class="form__check" type="radio" id="review-rating-3" name="rating" value="3" aria-describedby="review-rating-error">
+                    <label for="review-rating-3">3</label>
+                  </span>
+                  <span class="form__option">
+                    <input class="form__check" type="radio" id="review-rating-4" name="rating" value="4" aria-describedby="review-rating-error">
+                    <label for="review-rating-4">4</label>
+                  </span>
+                  <span class="form__option">
+                    <input class="form__check" type="radio" id="review-rating-5" name="rating" value="5" aria-describedby="review-rating-error">
+                    <label for="review-rating-5">5 — чудово</label>
+                  </span>
+                </div>
+                <span class="form__error" id="review-rating-error"></span>
+              </fieldset>
+              <p class="form__field">
+                <label class="form__label" for="review-place">Де вирощували</label>
+                <input class="form__input" type="text" id="review-place" name="growingPlace" list="growing-places" maxlength="40" autocomplete="off" aria-describedby="review-place-hint review-place-error">
+                <datalist id="growing-places">
+                  <option value="Опалювана теплиця"></option>
+                  <option value="Плівкова теплиця"></option>
+                  <option value="Відкритий ґрунт"></option>
+                  <option value="Балкон або підвіконня"></option>
+                </datalist>
+                <span class="form__hint" id="review-place-hint">Оберіть із підказок або введіть свій варіант.</span>
+                <span class="form__error" id="review-place-error"></span>
+              </p>
+              <p class="form__field">
+                <label class="form__label" for="review-comment">Коментар (обов'язково)</label>
+                <textarea class="form__input form__input--textarea" id="review-comment" name="comment" required minlength="10" maxlength="1000" rows="5" aria-describedby="review-comment-hint review-comment-error"></textarea>
+                <span class="form__hint" id="review-comment-hint">Від 10 до 1000 символів без урахування пробілів на краях.</span>
+                <span class="form__error" id="review-comment-error"></span>
+              </p>
+              <p class="form__field form__field--check">
+                <input class="form__check" type="checkbox" id="review-agree" name="agree" value="true" required data-missing-message="Потрібна ваша згода з правилами публікації: без неї ми не можемо показати відгук на сайті" aria-describedby="review-agree-error">
+                <label for="review-agree">Погоджуюся з правилами публікації відгуків (обов'язково)</label>
+                <span class="form__error" id="review-agree-error"></span>
+              </p>
+              <p class="form__actions">
+                <button class="button button--primary" type="submit">Надіслати відгук</button>
+                <button class="button button--secondary" type="reset">Очистити форму</button>
+              </p>
+            </form>
+          </section>
+
+        <p class="product__back"><a href="./index.html">Повернутися до каталогу</a></p>
+      </article>
+    </template>
+
+    <template id="not-found-template">
+      <section class="not-found" aria-labelledby="not-found-title">
+        <h1 id="not-found-title">Позицію не знайдено</h1>
+        <p class="not-found__lead">Такого товару в каталозі немає: можливо, його прибрали або в адресі помилка.</p>
+        <p><a href="./index.html">Перейти до каталогу</a></p>
+      </section>
+    </template>
+  </main>
+
+  <footer class="site-footer page__footer" id="contacts">
+    <div class="site-footer__section">
+      <h2>Контакти</h2>
+      <address class="site-footer__contacts">
+        Пошта: <a href="mailto:shop@hryadka.example">shop@hryadka.example</a><br>
+        Телефон: <a href="tel:+380000000000">+38 (000) 000-00-00</a>
+      </address>
+    </div>
+    <ul class="site-footer__links">
+      <li><a href="./admin.html">Адміністрування</a></li>
+      <li><a href="#top">Нагору</a></li>
+    </ul>
+    <p class="site-footer__copyright">
+      <small>© <time datetime="2026">2026</time> Конопля Іван, група ІН-42/1. Навчальний проєкт з дисципліни «Клієнтські технології Web-програмування».</small>
+    </p>
+  </footer>
+</body>
+</html>

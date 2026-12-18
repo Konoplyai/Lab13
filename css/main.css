@@ -1,0 +1,1695 @@
+/* =========================================================
+   Грядка — таблиця стилів проєкту
+   Автор: Конопля Іван, ІН-42/1
+   Порядок шарів: reset → base → components → utilities.
+   ЛР 6: компонування компонентів засобами Flexbox (окремий
+   блок шару components наприкінці файлу).
+   ЛР 7: каркас сторінок і сітки однакових елементів засобами
+   CSS Grid (ще один блок шару components після блоку Flexbox).
+   ЛР 8: стани елементів, які створює JavaScript (окремий блок
+   після блоку Grid і правило [hidden] у шарі utilities).
+   ЛР 10: помилки валідації, зведення помилок і попередній перегляд
+   (окремий блок наприкінці шару components).
+   Правила пізнішого шару перемагають правила ранішого
+   незалежно від специфічності селекторів.
+   ========================================================= */
+
+@layer reset, base, components, utilities;
+
+/* ---------- Шар reset: скидання стандартних стилів ---------- */
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+  }
+
+  img,
+  video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+}
+
+/* ---------- Шар base: дизайн-токени ---------- */
+@layer base {
+  :root {
+    color-scheme: light dark;
+
+    /* Кольори (світла тема) */
+    --color-bg: #f5f7f0;          /* тло сторінки: світлий «садовий» відтінок */
+    --color-surface: #ffffff;     /* тло карток, таблиць, форм */
+    --color-surface-alt: #eef2e8; /* чергування рядків таблиці, тло summary */
+    --color-text: #1c2a1e;        /* основний текст */
+    --color-text-muted: #4f5e52;  /* приглушений текст: підказки, підписи */
+    --color-accent: #2e6b30;      /* акцент: кнопка-дія, ціна, активний пункт меню */
+    --color-on-accent: #ffffff;   /* текст на акцентному тлі */
+    --color-link: #2a5d2c;        /* посилання */
+    --color-border: #7a8b7c;      /* рамки полів і карток, контраст ≥ 3 : 1 */
+    --color-focus: #b54a00;       /* обведення фокуса */
+    --color-error: #b3261e;       /* помилка у формі */
+    --color-unavailable: #6b6f6b; /* товар, якого немає в наявності */
+    --color-mark: #ffe58f;        /* виділення знайденого фрагмента (ЛР 9) */
+
+    /* Бейджі категорій */
+    --badge-seeds: #fde7d9;
+    --badge-seedlings: #e3f1d6;
+    --badge-soil: #efe3cf;
+    --badge-tools: #dde7f0;
+    --badge-watering: #d8ecf7;
+
+    /* Шрифти */
+    --font-body: system-ui, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+    --font-heading: Georgia, "Times New Roman", serif;
+    --font-mono: Consolas, "Cascadia Mono", "Courier New", monospace;
+
+    /* Розміри шрифтів */
+    --text-s: 0.875rem;
+    --text-m: 1rem;
+    --text-l: 1.25rem;
+    --text-xl: 1.75rem;
+    --text-xxl: 2.25rem;
+
+    /* Шкала відступів */
+    --space-xs: 0.25rem;
+    --space-s: 0.5rem;
+    --space-m: 1rem;
+    --space-l: 1.5rem;
+    --space-xl: 2.5rem;
+
+    /* Заокруглення, рамки, тіні */
+    --radius-s: 0.375rem;
+    --radius-m: 0.75rem;
+    --radius-pill: 999px;
+    --border-width: 1px;
+    --shadow-card: 0 1px 2px rgb(28 42 30 / 0.08), 0 4px 12px rgb(28 42 30 / 0.08);
+
+    /* Ширина вмісту */
+    --content-width: 72rem;
+    --text-width: 65ch;
+  }
+}
+
+/* ---------- Шар base: типографіка документа ---------- */
+@layer base {
+  html {
+    font-size: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-m);
+    line-height: 1.6;
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    overflow-wrap: break-word;    /* довге слово переноситься, якщо не вміщується в рядок */
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    line-height: 1.25;
+    margin-block: var(--space-l) var(--space-s);
+    overflow-wrap: break-word;    /* довге слово («Адміністрування») не виходить за екран 320 px */
+    hyphens: auto;
+  }
+
+  h1 {
+    font-size: var(--text-xxl);
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h3 {
+    font-size: var(--text-l);
+  }
+
+  p {
+    margin-block: 0 var(--space-m);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: var(--space-l);
+  }
+
+  li + li {
+    margin-block-start: var(--space-xs);
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  caption {
+    font-weight: 600;
+    text-align: start;
+    padding-block-end: var(--space-s);
+  }
+
+  small {
+    font-size: var(--text-s);
+  }
+
+  abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+  }
+}
+
+/* ---------- Шар components: компоненти за BEM ---------- */
+@layer components {
+
+  /* --- Посилання «Перейти до основного вмісту» --- */
+  .skip-link {
+    position: absolute;
+    inset-inline-start: var(--space-m);
+    inset-block-start: calc(-1 * var(--space-xl) * 2);
+    padding: var(--space-s) var(--space-m);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border-radius: var(--radius-s);
+  }
+
+  .skip-link:focus-visible {
+    inset-block-start: var(--space-s);
+  }
+
+  /* --- Шапка --- */
+  /* Внутрішній відступ шапки й підвалу вирівнює їхній вміст
+     по лівому краю основного вмісту (main обмежений --content-width) */
+  .site-header,
+  .site-footer {
+    padding-block: var(--space-m);
+    padding-inline: max(var(--space-l), calc((100% - var(--content-width)) / 2 + var(--space-l)));
+  }
+
+  .site-header {
+    background-color: var(--color-surface);
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .site-header__brand {
+    color: var(--color-text-muted);
+  }
+
+  .site-header__logo {
+    font-family: var(--font-heading);
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .site-header__logo::before {
+    content: "🌱 ";
+  }
+
+  /* --- Основна навігація --- */
+  .site-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav__list a {
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+
+  .site-nav__list a:hover {
+    background-color: var(--color-surface-alt);
+  }
+
+  .site-nav__list a[aria-current="page"] {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  /* --- Основний вміст --- */
+  main {
+    max-inline-size: var(--content-width);
+    margin-inline: auto;
+    padding: var(--space-l);
+  }
+
+  /* --- Хлібні крихти --- */
+  .breadcrumbs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-s);
+  }
+
+  .breadcrumbs__list li + li::before {
+    content: "›";
+    color: var(--color-text-muted);
+  }
+
+  .breadcrumbs__list a {
+    display: inline-block;
+    padding-block: var(--space-s);
+  }
+
+  .breadcrumbs__list a[aria-current="page"] {
+    color: var(--color-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  /* --- Блок «На цій сторінці» --- */
+  .page-toc {
+    background-color: var(--color-surface);
+    border-inline-start: 4px solid var(--color-accent);
+    border-radius: var(--radius-s);
+    padding: var(--space-s) var(--space-l);
+    margin-block: var(--space-m);
+  }
+
+  .page-toc h2 {
+    font-size: var(--text-l);
+    margin-block-start: var(--space-s);
+  }
+
+  .page-toc__list a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+  }
+
+  /* --- Каталог --- */
+  .catalog-page__lead {
+    max-inline-size: var(--text-width);
+    color: var(--color-text-muted);
+    font-size: var(--text-l);
+  }
+
+  .catalog__count {
+    color: var(--color-text-muted);
+  }
+
+  .catalog__list {
+    list-style: none;
+    padding: 0;
+  }
+
+  /* --- Картка товару --- */
+  .product-card {
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-l);
+  }
+
+  .product-card__title {
+    margin-block-start: 0;
+  }
+
+  .product-card__title a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  .product-card__title a:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .product-card__image {
+    display: block;
+    inline-size: 100%;
+    border-radius: var(--radius-s);
+  }
+
+  .product-card__details dt {
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  .product-card__details dd,
+  .product-card__meta dd {
+    margin: 0;
+  }
+
+  .product-card__price data,
+  .product__price data {
+    font-size: var(--text-l);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+
+  .product-card__description {
+    max-inline-size: var(--text-width);
+  }
+
+  /* Бейдж категорії — колір за атрибутом data-category */
+  .product-card__category,
+  .product__category {
+    display: inline-block;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-s);
+    font-weight: 600;
+    background-color: var(--color-surface-alt);
+  }
+
+  [data-category="seeds"] { background-color: var(--badge-seeds); }
+  [data-category="seedlings"] { background-color: var(--badge-seedlings); }
+  [data-category="soil"] { background-color: var(--badge-soil); }
+  [data-category="tools"] { background-color: var(--badge-tools); }
+  [data-category="watering"] { background-color: var(--badge-watering); }
+
+  /* Позначка наявності: колір + значок, а не лише колір */
+  [data-in-stock="true"]::before {
+    content: "✔ ";
+    color: var(--color-accent);
+  }
+
+  [data-in-stock="false"] {
+    font-weight: 600;
+  }
+
+  [data-in-stock="false"]::before {
+    content: "✖ ";
+    color: var(--color-error);
+  }
+
+  /* Товару немає в наявності — картка приглушується */
+  .product-card:has([data-in-stock="false"]) {
+    border-style: dashed;
+    background-color: var(--color-surface-alt);
+    box-shadow: none;
+  }
+
+  .product-card:has([data-in-stock="false"]) .product-card__image {
+    opacity: 0.55;
+    filter: grayscale(1);
+  }
+
+  .product-card:has([data-in-stock="false"]) .product-card__price data {
+    color: var(--color-unavailable);
+  }
+
+  /* --- Сторінка деталей --- */
+  .product__figure {
+    margin: 0;
+  }
+
+  .product__image {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 40rem;
+    border-radius: var(--radius-m);
+    box-shadow: var(--shadow-card);
+  }
+
+  .product__figure figcaption {
+    margin-block-start: var(--space-s);
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  .product__section p,
+  .about-page p,
+  .about-page li,
+  .admin-page__note {
+    max-inline-size: var(--text-width);
+  }
+
+  .product__details {
+    max-inline-size: 40rem;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .product__details dt {
+    font-weight: 700;
+    color: var(--color-text-muted);
+    font-size: var(--text-s);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .product__details dd {
+    margin: 0;
+  }
+
+  .product__back a::before {
+    content: "← ";
+  }
+
+  /* --- Таблиця даних --- */
+  .data-table {
+    min-inline-size: 60%;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    margin-block-end: var(--space-l);
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: var(--space-s) var(--space-m);
+    text-align: start;
+    border-block-end: var(--border-width) solid var(--color-border);
+  }
+
+  .data-table thead th {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .data-table tbody th {
+    font-weight: 600;
+  }
+
+  .data-table tbody tr:nth-child(even) {
+    background-color: var(--color-surface-alt);
+  }
+
+  .data-table__num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .data-table .data-table__num {
+    text-align: end;
+  }
+
+  /* --- Відео --- */
+  .video {
+    margin-inline: 0;
+  }
+
+  .video video {
+    border-radius: var(--radius-m);
+    background-color: #000;
+  }
+
+  .video figcaption {
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  /* --- Блоки, що розкриваються (FAQ і текстовий опис) --- */
+  .faq__item,
+  .video__transcript {
+    max-inline-size: 48rem;
+    background-color: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    margin-block-end: var(--space-s);
+  }
+
+  .faq__item summary,
+  .video__transcript summary {
+    list-style: none;
+    cursor: pointer;
+    padding: var(--space-m) var(--space-l);
+    font-weight: 600;
+    border-radius: var(--radius-m);
+  }
+
+  .faq__item summary::before,
+  .video__transcript summary::before {
+    content: "+";
+    display: inline-block;
+    inline-size: 1.5em;
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .faq__item[open] summary::before,
+  .video__transcript[open] summary::before {
+    content: "−";
+  }
+
+  .faq__item[open] summary,
+  .video__transcript[open] summary {
+    background-color: var(--color-surface-alt);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .faq__item > p,
+  .video__transcript > ol {
+    margin: 0;
+    padding: var(--space-m) var(--space-l);
+  }
+
+  .video__transcript > ol {
+    padding-inline-start: calc(var(--space-l) * 2);
+  }
+
+  /* --- Сторінка «Про проєкт» --- */
+  .about-page__lead {
+    font-size: var(--text-l);
+    color: var(--color-text-muted);
+  }
+
+  .steps li::marker {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+
+  .roadmap li::marker {
+    content: "🌿 ";
+  }
+
+  .author {
+    font-style: normal;
+    background-color: var(--color-surface);
+    border-inline-start: 4px solid var(--color-accent);
+    padding: var(--space-m) var(--space-l);
+    max-inline-size: 30rem;
+  }
+
+  /* --- Порада садівника --- */
+  .garden-tip {
+    max-inline-size: calc(var(--content-width) - 2 * var(--space-l));
+    margin: 0 auto var(--space-l);
+    padding: var(--space-m) var(--space-l);
+    background-color: var(--badge-seedlings);
+    border-radius: var(--radius-m);
+  }
+
+  .garden-tip h2 {
+    margin-block-start: var(--space-s);
+  }
+
+  /* --- Сторінки адміністрування --- */
+  .admin-page__note {
+    padding: var(--space-m);
+    background-color: var(--color-surface);
+    border-inline-start: 4px solid var(--color-focus);
+    border-radius: var(--radius-s);
+  }
+
+  /* --- Підвал --- */
+  .site-footer {
+    background-color: var(--color-surface);
+    border-block-start: var(--border-width) solid var(--color-border);
+    margin-block-start: var(--space-xl);
+    color: var(--color-text-muted);
+  }
+
+  .site-footer h2 {
+    font-size: var(--text-l);
+    margin-block-start: 0;
+    color: var(--color-text);
+  }
+
+  .site-footer__contacts {
+    font-style: normal;
+  }
+
+  .site-footer a {
+    display: inline-block;
+    padding-block: var(--space-xs);
+  }
+}
+
+/* ---------- Шар components: форми ---------- */
+@layer components {
+  .form {
+    max-inline-size: 60rem;
+  }
+
+  .form__group,
+  .filters__group {
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+    padding: var(--space-m) var(--space-l) var(--space-s);
+    margin: 0 0 var(--space-l);
+  }
+
+  .form__legend,
+  .filters__group legend {
+    font-family: var(--font-heading);
+    font-size: var(--text-l);
+    font-weight: 700;
+    padding-inline: var(--space-s);
+  }
+
+  .form__field,
+  .filters__field {
+    margin-block-end: var(--space-m);
+  }
+
+  /* Підпис над полем */
+  .form__label,
+  .filters__field label {
+    display: block;
+    font-weight: 600;
+    margin-block-end: var(--space-xs);
+  }
+
+  .filters__field--check label,
+  .form__field--check label,
+  .filters__field input[type="checkbox"] + label {
+    display: inline;
+    font-weight: 400;
+  }
+
+  /* Однакова ширина полів у формі */
+  .form__input,
+  .filters__field input[type="search"],
+  .filters__field select {
+    display: block;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-m);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-s);
+  }
+
+  .form__input--textarea {
+    resize: vertical;
+    min-block-size: 8rem;
+  }
+
+  .form__input[type="file"] {
+    padding: var(--space-s);
+  }
+
+  .form__input:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  .form__input:focus-visible,
+  .filters__field input:focus-visible,
+  .filters__field select:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-focus);
+  }
+
+  /* Підказки, пов'язані через aria-describedby */
+  .form__hint {
+    display: block;
+    margin-block-start: var(--space-xs);
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  /* Некоректне значення: колір + товщина рамки + значок у підказці */
+  .form__input:user-invalid {
+    border-color: var(--color-error);
+    border-width: 3px;
+    border-style: dashed;
+  }
+
+  .form__input:user-invalid + .form__hint {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  .form__input:user-invalid + .form__hint::before {
+    content: "⚠ Перевірте значення. ";
+  }
+
+  /* Прапорці й перемикачі */
+  .form__check,
+  .filters__field input[type="checkbox"] {
+    accent-color: var(--color-accent);
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  /* Кнопки */
+  .form__actions,
+  .filters__actions {
+    margin-block: var(--space-l);
+  }
+
+  .button,
+  .filters__actions button {
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-l);
+    border-radius: var(--radius-s);
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .button--primary,
+  .filters__actions button[type="submit"] {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    border: 2px solid var(--color-accent);
+  }
+
+  .button--primary:hover,
+  .filters__actions button[type="submit"]:hover {
+    background-color: var(--color-text);
+    border-color: var(--color-text);
+  }
+
+  .button--secondary,
+  .filters__actions button[type="reset"] {
+    background-color: transparent;
+    color: var(--color-text);
+    border: 2px solid var(--color-border);
+  }
+
+  .button--secondary:hover,
+  .filters__actions button[type="reset"]:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-surface-alt);
+  }
+
+  .button:focus-visible,
+  .filters__actions button:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .review {
+    border-block-start: var(--border-width) solid var(--color-border);
+    margin-block-start: var(--space-xl);
+  }
+}
+
+/* ---------- Шар components: компонування Flexbox (ЛР 6) ----------
+   Одновимірне компонування: рядок або стовпчик. Відступи між
+   гнучкими елементами задаються лише через gap; order і зворотні
+   напрямки не використовуються, тож візуальний порядок збігається
+   з порядком у розмітці. */
+@layer components {
+
+  /* --- Шапка: назва, меню, пошук в одному рядку з перенесенням --- */
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-l);
+  }
+
+  .site-header__brand {
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .site-header__search {
+    flex: 1 1 14rem;
+    min-inline-size: 0;         /* інакше мінімальна ширина = ширина поля + кнопки, і на 320 px шапка ширша за екран */
+    max-inline-size: 24rem;
+    margin-inline-start: auto;  /* поглинає вільний простір і притискає пошук до кінця рядка */
+  }
+
+  /* Рядок «поле - дія»: поле росте, кнопка зберігає свій розмір */
+  .search-form {
+    display: flex;
+    gap: var(--space-s);
+  }
+
+  .search-form__input {
+    flex: 1 1 auto;
+    min-inline-size: 0;         /* поле може стискатися менше за свою стандартну ширину */
+    min-block-size: 2.75rem;
+    padding: var(--space-s) var(--space-m);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-s);
+  }
+
+  .search-form__input:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 1px;
+    border-color: var(--color-focus);
+  }
+
+  .search-form__button {
+    flex: none;
+    margin: 0;
+  }
+
+  /* --- Основна навігація: пункти в рядок --- */
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+  }
+
+  .site-nav__list li {
+    margin: 0;
+  }
+
+  .site-nav__list a {
+    display: flex;
+    align-items: center;        /* текст по центру висоти кнопки-пункту */
+  }
+
+  /* --- Хлібні крихти: рядок із перенесенням --- */
+  .breadcrumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-s);
+  }
+
+  /* Пункт разом зі своїм роздільником - один гнучкий елемент,
+     тому роздільник не переноситься окремо від пункту */
+  .breadcrumbs__list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  .breadcrumbs__list a {
+    overflow-wrap: anywhere;
+  }
+
+  /* --- Підвал: блоки вздовж рядка, перенесення на вузькому екрані --- */
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-m) var(--space-xl);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-footer__links li {
+    margin: 0;
+  }
+
+  .site-footer__copyright {
+    flex-basis: 100%;           /* завжди окремим рядком унизу */
+    margin: 0;
+  }
+
+  /* --- Панель фільтрів: поля в рядок із перенесенням --- */
+  .filters__form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;      /* поля різної висоти вирівняні по нижньому краю */
+    gap: var(--space-m) var(--space-l);
+  }
+
+  .filters__field,
+  .filters__group,
+  .filters__actions {
+    margin: 0;
+  }
+
+  .filters__field--search {
+    flex: 2 1 16rem;            /* пошук удвічі охочіше забирає вільний простір */
+  }
+
+  .filters__field--sort {
+    flex: 1 1 12rem;
+  }
+
+  .filters__group {
+    flex: 1 1 100%;             /* група категорій завжди окремим рядком */
+    min-inline-size: 0;
+  }
+
+  .filters__field--check {
+    display: flex;
+    align-items: center;        /* прапорець по центру висоти підпису */
+    gap: var(--space-s);
+    min-block-size: 2.75rem;
+  }
+
+  .filters__field--check input[type="checkbox"] {
+    flex: none;
+    margin: 0;
+  }
+
+  .filters__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin-inline-start: auto;  /* кнопки притиснуті до кінця рядка */
+  }
+
+  .filters__actions button {
+    margin: 0;
+  }
+
+  /* --- Чипи категорій на основі перемикачів --- */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    padding-block-end: var(--space-s);
+  }
+
+  .chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: 2.75rem;
+    padding: var(--space-xs) var(--space-m);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Поле приховане візуально, але лишається у фокусі й дереві доступності
+     (display: none вилучило б його і з того, і з іншого) */
+  .chip__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-surface-alt);
+  }
+
+  /* Вибраний чип: колір + значок, а не лише колір */
+  .chip:has(.chip__input:checked) {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .chip:has(.chip__input:checked)::before {
+    content: "✔";
+  }
+
+  .chip:has(.chip__input:focus-visible) {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* --- Картка товару: з ЛР 7 - підсітка (див. блок Grid) --- */
+  .product-card {
+    min-inline-size: 0;
+  }
+
+  .product-card__title,
+  .product-card__description {
+    margin: 0;
+  }
+
+  .product-card__title {
+    overflow-wrap: anywhere;    /* довга назва переноситься, а не розпирає картку */
+  }
+
+  /* Нижня частина картки - гнучкий стовпчик; притискати її донизу
+     через margin-block-start: auto більше не потрібно, з ЛР 7 вона
+     стоїть у спільному рядку підсітки */
+  .product-card__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    padding-block-start: var(--space-m);
+    border-block-start: var(--border-width) solid var(--color-border);
+  }
+
+  /* Бейдж категорії й позначка наявності в рядок, по центру */
+  .product-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    margin: 0;
+  }
+
+  /* Ціна, залишок і дата: пари «назва - значення» в рядок із перенесенням */
+  .product-card__details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-xs) var(--space-l);
+    margin: 0;
+  }
+
+  .product-card__detail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-card__detail:has(.product-card__price) {
+    flex-basis: 100%;           /* ціна окремим рядком, залишок і дата - поруч під нею */
+  }
+
+  .product-card__more {
+    align-self: flex-start;     /* посилання не розтягується на всю ширину */
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    font-weight: 600;
+  }
+
+  .product-card__more::after {
+    content: " ›";
+    white-space: pre;
+  }
+
+  /* --- Блок «На цій сторінці»: посилання в рядок із перенесенням --- */
+  .page-toc__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    list-style: none;
+    margin-block: 0 var(--space-s);
+    padding: 0;
+  }
+
+  .page-toc__list li {
+    margin: 0;
+  }
+
+  /* --- Форми: група перемикачів у рядок --- */
+  .form__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+    padding-block-end: var(--space-s);
+  }
+
+  .form__option {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-block-size: 2.75rem;
+  }
+
+  /* Прапорець і підпис по центру поперечної осі */
+  .form__field--check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  .form__check {
+    flex: none;                 /* прапорець не стискається поруч із довгим підписом */
+    margin: 0;
+  }
+
+  /* Кнопки форми: основна й другорядна дії поруч, перенесення на вузькому екрані */
+  .form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  /* --- Таблиця адміністрування: дії в рядок у клітинці.
+     Сама таблиця не перебудовується, табличну семантику збережено --- */
+  .row-actions {
+    display: flex;
+    gap: var(--space-m);        /* без перенесення: дії завжди в один рядок */
+  }
+
+  .data-table__num {
+    white-space: nowrap;        /* «349 ₴» не розривається між числом і знаком гривні */
+  }
+
+  /* --- Широка таблиця прокручується в межах свого блоку, а не вся сторінка
+     (вимога: на ширині 320 px немає горизонтальної прокрутки сторінки) --- */
+  .table-scroll {
+    position: relative;         /* містить і приховані підписи посилань (.visually-hidden з position: absolute) */
+    max-inline-size: 100%;
+    overflow-x: auto;
+    margin-block-end: var(--space-l);
+  }
+
+  .table-scroll .data-table {
+    margin-block-end: 0;
+  }
+
+  /* --- кінець блоку компонування --- */
+}
+
+/* ---------- Шар components: компонування Grid (ЛР 7) ----------
+   Grid - для каркаса сторінки і сіток однакових елементів (каталог,
+   деталі, поля форм). Компоненти з елементами різного розміру лишились
+   на Flexbox. Медіазапитів немає: кількість стовпців обирають auto-fill
+   і auto-fit. Явне розміщення, order і dense не змінюють порядку:
+   усі елементи стоять у сітці в порядку розмітки. */
+@layer components {
+
+  /* --- Каркас сторінки: іменовані області --- */
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);   /* довгий вміст не розширює сторінку */
+    grid-template-rows: auto 1fr auto auto;   /* рядок main забирає вільну висоту */
+    grid-template-areas:
+      "header"
+      "main"
+      "aside"
+      "footer";
+    min-block-size: 100dvh;                   /* підвал притиснутий до низу вікна */
+  }
+
+  .page__header {
+    grid-area: header;
+  }
+
+  .page__main {
+    grid-area: main;
+    inline-size: 100%;          /* інакше з margin-inline: auto ширина була б за вмістом */
+  }
+
+  .page__aside {
+    grid-area: aside;
+    inline-size: 100%;
+  }
+
+  .page__footer {
+    grid-area: footer;
+  }
+
+  .not-found__lead {
+    max-inline-size: var(--text-width);
+    font-size: var(--text-l);
+    color: var(--color-text-muted);
+  }
+
+  /* --- Сітка каталогу: стільки стовпців по 17rem, скільки вміщується ---
+     Замість рядів на Flexbox із ЛР 6: усі картки стоять у стовпцях однієї
+     сітки, тож картки неповного останнього ряду такої самої ширини.
+     min(100%, 17rem) не дає стовпцю бути ширшим за контейнер на 320 px. */
+  .catalog__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-l);
+  }
+
+  .catalog__item {
+    min-inline-size: 0;
+    margin: 0;
+  }
+
+  /* --- Підсітка: назви, зображення, описи й нижні частини карток
+     одного ряду стоять на спільних горизонталях ---
+     Підсітка передає доріжки лише безпосереднім дітям, тому її
+     оголошено двічі: на <li> (дитина сітки .catalog__list) і на
+     <article> (дитина <li>). span 4 - за кількістю дітей картки:
+     h3, img, p.product-card__description, div.product-card__footer. */
+  .catalog__item,
+  .product-card {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    row-gap: var(--space-m);    /* усередині картки відступ менший, ніж між рядами карток */
+  }
+
+  /* Порожній стан (у ЛР 8 його створюватиме JavaScript): на всю ширину сітки */
+  .catalog__empty {
+    grid-column: 1 / -1;
+    padding: var(--space-xl) var(--space-l);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: var(--text-l);
+    text-align: center;
+  }
+
+  /* Однакові пропорції зображень незалежно від вихідного файлу */
+  .product-card__image {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  /* --- Сторінка деталей: зображення й характеристики у двох стовпцях,
+     решта на всю ширину. Стовпців не більше двох: мінімальна ширина -
+     більша з 20rem і половини рядка; на вузькому екрані - один стовпець --- */
+  .product {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, (100% - var(--space-xl)) / 2)), 1fr));
+    column-gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .product > * {
+    grid-column: 1 / -1;        /* заголовок, навігація, опис, таблиці, відгук */
+    min-inline-size: 0;
+  }
+
+  .product > .product__figure,
+  .product > .product__characteristics {
+    grid-column: auto;          /* по одній клітинці, поруч */
+    margin-block-start: var(--space-l);
+  }
+
+  .product__characteristics h2 {
+    margin-block-start: 0;
+  }
+
+  /* --- Список характеристик: сітка «назва - значення» ---
+     Назви в першому стовпці, значення в другому. Кожна пара загорнута
+     в div, тому div - підсітка за стовпцями: dt і dd стають у спільні
+     стовпці списку, і всі значення вирівняні по одній вертикалі */
+  .product__details {
+    display: grid;
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);   /* назви за вмістом, але не ширші за 45% */
+    column-gap: var(--space-m);
+    overflow-wrap: break-word;  /* довге слово значення переноситься в межах свого стовпця */
+    hyphens: auto;
+  }
+
+  /* Декоративна смуга над списком. Псевдоелемент сіткового контейнера
+     сам стає елементом сітки: без grid-column він займав би першу
+     клітинку, і перша пара зсувалася б на наступний рядок */
+  .product__details::before {
+    content: "";
+    grid-column: 1 / -1;
+    block-size: 4px;
+    margin-block-end: var(--space-s);
+    border-radius: var(--radius-pill);
+    background-image: linear-gradient(90deg, var(--color-accent), var(--badge-seedlings));
+  }
+
+  .product__detail {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: var(--space-s);
+    border-radius: var(--radius-s);
+  }
+
+  /* Чергування тла пар: :nth-child рахує лише справжні елементи,
+     псевдоелемент ::before на нумерацію не впливає */
+  .product__detail:nth-child(even) {
+    background-color: var(--color-surface-alt);
+  }
+
+  .product__detail .product__category {
+    justify-self: start;        /* бейдж не розтягується на всю клітинку */
+  }
+
+  /* --- Форми: сітка полів ---
+     Поля стають у стовпці по 15rem: на широкому екрані в кілька
+     стовпців, на вузькому в один. Порядок у сітці - порядок розмітки,
+     тож Tab іде зліва направо й згори донизу */
+  .form,
+  .form__group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-m) var(--space-l);
+    align-items: start;
+  }
+
+  /* Кожна група <fieldset> - окрема сітка; <legend> лишається заголовком
+     групи (браузер не робить його елементом сітки) */
+  .form__group,
+  .form__field,
+  .form__actions {
+    margin: 0;
+    min-inline-size: 0;
+  }
+
+  /* Поле форми - елемент сітки, а не абзац тексту: обмеження довжини
+     рядка .product__section p (65ch) до нього не застосовується */
+  .form .form__field {
+    max-inline-size: none;
+  }
+
+  /* На всю ширину: групи, багаторядкові поля (:has(textarea)),
+     прапорці, групи перемикачів і рядок кнопок */
+  .form > .form__group,
+  .form__field:has(textarea),
+  .form__field--check,
+  .form__options,
+  .form__actions {
+    grid-column: 1 / -1;
+  }
+
+  /* --- кінець блоку Grid --- */
+}
+
+/* ---------- Шар components: динамічні сторінки (ЛР 8) ----------
+   Розмітку карток і сторінки деталей тепер створює JavaScript за
+   шаблонами <template>. Структура шаблонів повторює розмітку з ЛР 5-7,
+   тому стилі й підсітка працюють без змін; тут лише нові елементи
+   і стани, які скрипт записує в атрибути. */
+@layer components {
+
+  /* Третій рядок підсітки картки - блок «про товар»: короткий опис */
+  .product-card__about {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+  }
+
+  .product-card__summary {
+    margin: 0;
+  }
+
+  .catalog__noscript {
+    padding: var(--space-m) var(--space-l);
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+  }
+
+  /* --- Кнопки дій у картках: стан - в атрибутах ARIA --- */
+  .product-card__toggle,
+  .product-card__favorite {
+    min-block-size: 2.75rem;
+    padding: var(--space-xs) var(--space-m);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .product-card__toggle:hover,
+  .product-card__favorite:hover {
+    border-color: var(--color-text);
+    background-color: var(--color-surface-alt);
+  }
+
+  .product-card__toggle[aria-expanded="true"] {
+    border-color: var(--color-text);
+    background-color: var(--color-surface-alt);
+  }
+
+  .product-card__description {
+    margin: 0;
+    padding-inline-start: var(--space-s);
+    border-inline-start: 3px solid var(--color-accent);
+  }
+
+  /* Вибраний товар: колір + заповнена зірочка, а не лише колір */
+  .product-card__favorite::before {
+    content: "☆ ";
+  }
+
+  .product-card__favorite[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  .product-card__favorite[aria-pressed="true"]::before {
+    content: "★ ";
+  }
+
+  /* «Детальніше» і «У вибране» в одному рядку */
+  .product-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-m);
+  }
+
+  /* --- Лічильник вибраного в шапці (жива область) --- */
+  .favorites-counter {
+    margin: 0;
+    padding: var(--space-xs) var(--space-m);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-alt);
+    font-weight: 600;
+  }
+
+  /* --- Сторінка деталей, яку наповнює скрипт --- */
+  .product-page__loading {
+    color: var(--color-text-muted);
+  }
+
+  .product__description {
+    max-inline-size: var(--text-width);
+  }
+
+  /* --- Панель статистики (ЛР 9): плитки в сітці auto-fill --- */
+  .stats__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-s);
+    margin: 0;
+  }
+
+  .stats__item {
+    padding: var(--space-s) var(--space-m);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+  }
+
+  .stats__item--wide {
+    grid-column: 1 / -1;
+  }
+
+  .stats__item dt {
+    font-size: var(--text-s);
+    color: var(--color-text-muted);
+  }
+
+  .stats__item dd {
+    margin: 0;
+    font-size: var(--text-l);
+    font-weight: 700;
+  }
+
+  .stats__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-l);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-m);
+    font-weight: 400;
+  }
+
+  .stats__categories li {
+    margin: 0;
+  }
+
+  /* --- Знайдений фрагмент назви (ЛР 9): світле жовте тло, текст
+     основного кольору - контраст як у звичайного тексту --- */
+  .product-card__title mark {
+    padding-inline: 0.1em;
+    border-radius: var(--radius-s);
+    background-color: var(--color-mark);
+    color: var(--color-text);
+  }
+
+  /* --- Контекстний порожній стан з кнопкою скидання --- */
+  .catalog__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-m);
+  }
+
+  .catalog__empty-text {
+    margin: 0;
+  }
+
+  /* --- кінець блоку ЛР 8 --- */
+}
+
+/* ---------- Шар components: валідація форм (ЛР 10) ----------
+   Помилку видно не лише за кольором: текст під полем зі значком ⚠,
+   товща пунктирна рамка й атрибут aria-invalid для програм читання. */
+@layer components {
+
+  /* Текст помилки під полем або біля групи; порожній елемент не займає місця */
+  .form__error {
+    display: block;
+    margin-block-start: var(--space-xs);
+    color: var(--color-error);
+    font-size: var(--text-s);
+    font-weight: 700;
+  }
+
+  .form__error:empty {
+    display: none;
+  }
+
+  .form__error::before {
+    content: "⚠ ";
+  }
+
+  .form__input[aria-invalid="true"] {
+    border-color: var(--color-error);
+    border-width: 3px;
+    border-style: dashed;
+  }
+
+  /* Група з помилкою (перемикачі, прапорці): рамка всієї групи */
+  .form__group:has(> .form__options [aria-invalid="true"]) {
+    border-color: var(--color-error);
+    border-width: 3px;
+    border-style: dashed;
+  }
+
+  .form__group--nested {
+    grid-column: 1 / -1;
+  }
+
+  /* З JavaScript помилки показує скрипт: підпис «⚠ Перевірте значення»
+     з ЛР 5 (запасний варіант без скрипта) більше не потрібен */
+  .form--enhanced .form__input:user-invalid + .form__hint::before {
+    content: none;
+  }
+
+  /* --- Зведення помилок перед формою --- */
+  .error-summary {
+    max-inline-size: 60rem;
+    margin-block: var(--space-m);
+    padding: var(--space-m) var(--space-l);
+    border: 3px solid var(--color-error);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+  }
+
+  .error-summary:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  .error-summary__title {
+    margin-block-start: 0;
+    font-size: var(--text-l);
+    color: var(--color-error);
+  }
+
+  .error-summary__list {
+    margin: 0;
+  }
+
+  .error-summary__list a {
+    color: var(--color-error);
+    font-weight: 600;
+  }
+
+  /* --- Повідомлення про результат і попередній перегляд --- */
+  .form__status {
+    max-inline-size: 60rem;
+    margin-block: var(--space-m);
+    font-weight: 600;
+  }
+
+  .form__status:not(:empty) {
+    padding: var(--space-s) var(--space-m);
+    border-inline-start: 4px solid var(--color-accent);
+    border-radius: var(--radius-s);
+    background-color: var(--badge-seedlings);
+  }
+
+  .preview__json {
+    max-inline-size: 60rem;
+    overflow-x: auto;
+    padding: var(--space-m);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: var(--text-s);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .preview__list {
+    max-inline-size: 60rem;
+  }
+
+  /* --- кінець блоку ЛР 10 --- */
+}
+
+/* ---------- Шар base: темна тема ----------
+   Лише перевизначення токенів; компоненти не змінюються. */
+@layer base {
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #111711;
+      --color-surface: #1b231c;
+      --color-surface-alt: #243026;
+      --color-text: #e4ede4;
+      --color-text-muted: #a9b8aa;
+      --color-accent: #8fcf8a;
+      --color-on-accent: #0f1a10;
+      --color-link: #9fd99a;
+      --color-border: #7f9481;
+      --color-focus: #ffb347;
+      --color-error: #ff8f85;
+      --color-unavailable: #9aa09a;
+      --color-mark: #6b5a12;
+
+      --badge-seeds: #4a2c1f;
+      --badge-seedlings: #23402a;
+      --badge-soil: #3d3221;
+      --badge-tools: #233344;
+      --badge-watering: #1d3a4a;
+
+      --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.4);
+    }
+  }
+}
+
+/* ---------- Шар utilities ---------- */
+@layer utilities {
+  /* Атрибут hidden ховає елемент, навіть якщо компонент задав йому display
+     (шар utilities останній, тож це правило перемагає правила компонентів) */
+  [hidden] {
+    display: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

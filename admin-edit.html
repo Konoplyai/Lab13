@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Редагування товару — Грядка</title>
+  <meta name="description" content="Навчальна імітація редагування товару в адмініструванні магазину «Грядка».">
+  <meta name="author" content="Конопля Іван, ІН-42/1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <script type="module" src="./js/admin-edit-page.js"></script>
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+  <header class="site-header page__header" id="top">
+    <p class="site-header__brand">
+      <a href="./index.html" class="site-header__logo">Грядка</a> — інтернет-магазин товарів для саду й городу
+    </p>
+    <nav class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a href="./index.html">Каталог</a></li>
+        <li><a href="./about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search-form" action="./index.html" method="get" role="search" aria-label="Пошук товарів">
+      <label class="visually-hidden" for="site-search">Пошук товарів за назвою</label>
+      <input class="search-form__input" type="search" id="site-search" name="query" placeholder="Пошук товарів" autocomplete="off">
+      <button class="button button--primary search-form__button" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main class="admin-page page__main" id="main">
+    <nav class="breadcrumbs" aria-label="Хлібні крихти">
+      <ol class="breadcrumbs__list">
+        <li><a href="./admin.html">Адміністрування</a></li>
+        <li><a class="breadcrumbs__current" href="./admin-edit.html" aria-current="page">Редагування товару</a></li>
+      </ol>
+    </nav>
+    <h1 id="edit-title">Редагування товару</h1>
+
+    <div class="edit-page__content" id="edit-content">
+      <p class="admin-page__note">
+        Форма заповнюється даними товару за параметром <code>id</code> в адресі. Кнопка «Скасувати зміни» повертає дані товару.
+      </p>
+      <div class="error-summary" id="product-edit-form-errors" tabindex="-1" hidden></div>
+      <form class="form product-form" id="product-edit-form" action="./admin-edit.html" method="get">
+        <input type="hidden" name="id" value="">
+        <fieldset class="form__group">
+          <legend class="form__legend">Основні дані</legend>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-title">Назва товару</label>
+            <input class="form__input" type="text" id="product-edit-form-title" name="title" required minlength="3" maxlength="80" autocomplete="off" aria-describedby="product-edit-form-title-hint product-edit-form-title-error">
+            <span class="form__hint" id="product-edit-form-title-hint">Від 3 до 80 символів. Назва має бути унікальною в каталозі.</span>
+            <span class="form__error" id="product-edit-form-title-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-sku">Артикул</label>
+            <input class="form__input" type="text" id="product-edit-form-sku" name="sku" required pattern="[A-Z]{2}-[0-9]{4}" maxlength="7" autocomplete="off" data-pattern-message="Артикул: дві великі латинські літери, дефіс і чотири цифри, наприклад NS-0001" aria-describedby="product-edit-form-sku-hint product-edit-form-sku-error">
+            <span class="form__hint" id="product-edit-form-sku-hint">Формат: дві великі латинські літери, дефіс і чотири цифри, наприклад NS-0001.</span>
+            <span class="form__error" id="product-edit-form-sku-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-category">Категорія</label>
+            <select class="form__input" id="product-edit-form-category" name="category" required data-missing-message="Оберіть категорію товару" aria-describedby="product-edit-form-category-error">
+            <option value="">— Оберіть категорію —</option>
+              <option value="seeds">Насіння</option>
+              <option value="seedlings">Саджанці та цибулини</option>
+              <option value="soil">Ґрунти та добрива</option>
+              <option value="tools">Інструменти</option>
+              <option value="watering">Полив</option>
+              <option value="greenhouse">Теплиці та укриття</option>
+          </select>
+            <span class="form__error" id="product-edit-form-category-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-price">Ціна, ₴</label>
+            <input class="form__input" type="number" id="product-edit-form-price" name="price" required min="1" max="50000" step="0.01" aria-describedby="product-edit-form-price-hint product-edit-form-price-error">
+            <span class="form__hint" id="product-edit-form-price-hint">Від 1 до 50 000 грн, копійки через крапку, наприклад 35.50.</span>
+            <span class="form__error" id="product-edit-form-price-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-old-price">Ціна до знижки, ₴</label>
+            <input class="form__input" type="number" id="product-edit-form-old-price" name="oldPrice" min="1" max="50000" step="0.01" aria-describedby="product-edit-form-old-price-hint product-edit-form-old-price-error">
+            <span class="form__hint" id="product-edit-form-old-price-hint">Необов'язково. Якщо є знижка - більша за поточну ціну.</span>
+            <span class="form__error" id="product-edit-form-old-price-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-stock">Кількість на складі, шт.</label>
+            <input class="form__input" type="number" id="product-edit-form-stock" name="stock" required min="0" max="10000" step="1" aria-describedby="product-edit-form-stock-hint product-edit-form-stock-error">
+            <span class="form__hint" id="product-edit-form-stock-hint">Для товару «Є в наявності» - більше 0, інакше 0.</span>
+            <span class="form__error" id="product-edit-form-stock-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-added-at">Дата надходження</label>
+            <input class="form__input" type="date" id="product-edit-form-added-at" name="addedAt" required min="2020-01-01" max="2026-12-31" aria-describedby="product-edit-form-added-at-hint product-edit-form-added-at-error">
+            <span class="form__hint" id="product-edit-form-added-at-hint">Не раніше 1 січня 2020 р. і не пізніше сьогодні.</span>
+            <span class="form__error" id="product-edit-form-added-at-error"></span>
+          </p>
+        </fieldset>
+
+        <fieldset class="form__group">
+          <legend class="form__legend">Опис і наявність</legend>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-image">Зображення товару</label>
+            <input class="form__input" type="file" id="product-edit-form-image" name="image" accept="image/jpeg,image/png,image/webp" data-missing-message="Оберіть фото товару" aria-describedby="product-edit-form-image-hint product-edit-form-image-error">
+            <span class="form__hint" id="product-edit-form-image-hint">Формати JPEG, PNG або WebP. Залиште порожнім, щоб зберегти поточне зображення.</span>
+            <span class="form__error" id="product-edit-form-image-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-image-alt">Опис зображення</label>
+            <input class="form__input" type="text" id="product-edit-form-image-alt" name="imageAlt" required minlength="5" maxlength="150" autocomplete="off" aria-describedby="product-edit-form-image-alt-hint product-edit-form-image-alt-error">
+            <span class="form__hint" id="product-edit-form-image-alt-hint">Що зображено на фото (для тих, хто його не бачить), а не назва товару.</span>
+            <span class="form__error" id="product-edit-form-image-alt-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-summary">Короткий опис для картки</label>
+            <input class="form__input" type="text" id="product-edit-form-summary" name="summary" required minlength="10" maxlength="80" autocomplete="off" aria-describedby="product-edit-form-summary-hint product-edit-form-summary-error">
+            <span class="form__hint" id="product-edit-form-summary-hint">Одне речення від 10 до 80 символів.</span>
+            <span class="form__error" id="product-edit-form-summary-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-price-unit">Уточнення до ціни</label>
+            <input class="form__input" type="text" id="product-edit-form-price-unit" name="priceUnit" maxlength="40" autocomplete="off" aria-describedby="product-edit-form-price-unit-hint product-edit-form-price-unit-error">
+            <span class="form__hint" id="product-edit-form-price-unit-hint">Необов'язково, наприклад «за пакет (0,2 г)».</span>
+            <span class="form__error" id="product-edit-form-price-unit-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-edit-form-description">Опис</label>
+            <textarea class="form__input form__input--textarea" id="product-edit-form-description" name="description" required minlength="20" maxlength="500" rows="5" aria-describedby="product-edit-form-description-hint product-edit-form-description-error"></textarea>
+            <span class="form__hint" id="product-edit-form-description-hint">Від 20 до 500 символів: сорт, призначення, особливості.</span>
+            <span class="form__error" id="product-edit-form-description-error"></span>
+          </p>
+          <fieldset class="form__group form__group--nested">
+            <legend class="form__legend">Сезони посадки або використання</legend>
+            <div class="form__options">
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-edit-form-season-spring" name="seasons" value="spring" aria-describedby="product-edit-form-seasons-error">
+                  <label for="product-edit-form-season-spring">Весна</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-edit-form-season-summer" name="seasons" value="summer" aria-describedby="product-edit-form-seasons-error">
+                  <label for="product-edit-form-season-summer">Літо</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-edit-form-season-autumn" name="seasons" value="autumn" aria-describedby="product-edit-form-seasons-error">
+                  <label for="product-edit-form-season-autumn">Осінь</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-edit-form-season-winter" name="seasons" value="winter" aria-describedby="product-edit-form-seasons-error">
+                  <label for="product-edit-form-season-winter">Зима</label>
+                </span>
+            </div>
+            <span class="form__error" id="product-edit-form-seasons-error"></span>
+          </fieldset>
+          <p class="form__field form__field--check">
+            <input class="form__check" type="checkbox" id="product-edit-form-in-stock" name="inStock" value="true">
+            <label for="product-edit-form-in-stock">Є в наявності</label>
+          </p>
+        </fieldset>
+
+        <p class="form__actions">
+          <button class="button button--primary" type="submit">Зберегти зміни</button>
+          <button class="button button--secondary" type="reset">Скасувати зміни</button>
+        </p>
+      </form>
+      <p class="form__status" id="product-edit-form-status" aria-live="polite"></p>
+
+      <section class="preview" id="product-edit-form-preview" aria-labelledby="product-edit-form-preview-title" hidden>
+        <h2 id="product-edit-form-preview-title">Попередній перегляд</h2>
+        <p>Так товар виглядатиме в каталозі. Поки сервера немає, дані нікуди не надсилаються, а каталог не змінюється.</p>
+        <ul class="catalog__list preview__list"></ul>
+        <h3>Об'єкт моделі (JSON для запиту POST у ЛР 15)</h3>
+        <pre class="preview__json"></pre>
+      </section>
+      <template id="product-card-template">
+        <li class="catalog__item">
+          <article class="product-card">
+            <h3 class="product-card__title"><a class="product-card__link" href="./details.html"></a></h3>
+            <img class="product-card__image"
+                 src="./images/favicon.svg"
+                 sizes="(max-width: 640px) 100vw, 400px"
+                 width="400" height="300"
+                 alt=""
+                 loading="lazy">
+            <div class="product-card__about">
+              <p class="product-card__summary"></p>
+              <button class="product-card__toggle" type="button" data-action="toggle-description" aria-expanded="false"><span class="product-card__toggle-text">Показати опис</span><span class="visually-hidden"></span></button>
+              <p class="product-card__description" hidden></p>
+            </div>
+            <div class="product-card__footer">
+              <dl class="product-card__meta">
+                <div class="product-card__meta-item">
+                  <dt class="visually-hidden">Категорія</dt>
+                  <dd class="product-card__category"></dd>
+                </div>
+                <div class="product-card__meta-item">
+                  <dt class="visually-hidden">Наявність</dt>
+                  <dd class="product-card__status"></dd>
+                </div>
+              </dl>
+              <dl class="product-card__details">
+                <div class="product-card__detail">
+                  <dt>Ціна</dt>
+                  <dd class="product-card__price"><data value="0"></data><span class="product-card__price-unit"></span></dd>
+                </div>
+                <div class="product-card__detail">
+                  <dt>На складі</dt>
+                  <dd class="product-card__stock"><data value="0"></data></dd>
+                </div>
+                <div class="product-card__detail">
+                  <dt>Надійшов</dt>
+                  <dd class="product-card__date"><time datetime="2026-01-01"></time></dd>
+                </div>
+              </dl>
+              <div class="product-card__actions">
+                <a class="product-card__more" href="./details.html">Детальніше<span class="visually-hidden"></span></a>
+                <button class="product-card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране<span class="visually-hidden"></span></button>
+              </div>
+            </div>
+          </article>
+        </li>
+      </template>
+    </div>
+
+    <section class="not-found" id="edit-not-found" aria-labelledby="edit-not-found-title" hidden>
+      <h2 id="edit-not-found-title">Позицію не знайдено</h2>
+      <p class="not-found__lead">Товару з таким ідентифікатором немає в каталозі, тож редагувати нічого.</p>
+      <p><a href="./admin.html">Повернутися до адміністрування</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer page__footer" id="contacts">
+    <div class="site-footer__section">
+      <h2>Контакти</h2>
+      <address class="site-footer__contacts">
+        Пошта: <a href="mailto:shop@hryadka.example">shop@hryadka.example</a><br>
+        Телефон: <a href="tel:+380000000000">+38 (000) 000-00-00</a>
+      </address>
+    </div>
+    <ul class="site-footer__links">
+      <li><a href="./admin.html">Адміністрування</a></li>
+      <li><a href="#top">Нагору</a></li>
+    </ul>
+    <p class="site-footer__copyright">
+      <small>© <time datetime="2026">2026</time> Конопля Іван, група ІН-42/1. Навчальний проєкт з дисципліни «Клієнтські технології Web-програмування».</small>
+    </p>
+  </footer>
+</body>
+</html>

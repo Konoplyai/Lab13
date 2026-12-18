@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Адміністрування каталогу — Грядка</title>
+  <meta name="description" content="Навчальна імітація адміністративного інтерфейсу магазину «Грядка»: список товарів і форма додавання товару.">
+  <meta name="author" content="Конопля Іван, ІН-42/1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+  <script type="module" src="./js/admin-page.js"></script>
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+  <header class="site-header page__header" id="top">
+    <p class="site-header__brand">
+      <a href="./index.html" class="site-header__logo">Грядка</a> — інтернет-магазин товарів для саду й городу
+    </p>
+    <nav class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a href="./index.html">Каталог</a></li>
+        <li><a href="./about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search-form" action="./index.html" method="get" role="search" aria-label="Пошук товарів">
+      <label class="visually-hidden" for="site-search">Пошук товарів за назвою</label>
+      <input class="search-form__input" type="search" id="site-search" name="query" placeholder="Пошук товарів" autocomplete="off">
+      <button class="button button--primary search-form__button" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main class="admin-page page__main" id="main">
+    <h1>Адміністрування каталогу</h1>
+    <p class="admin-page__note">
+      Це <strong>навчальна імітація</strong> адміністративного інтерфейсу: сторінка не захищена паролем, а дані форми нікуди не зберігаються.
+      Форма надсилається методом GET, щоб надіслані дані було видно в адресному рядку.
+    </p>
+
+    <section class="admin-page__section" id="products" aria-labelledby="products-title">
+      <h2 id="products-title">Товари в каталозі</h2>
+      <div class="table-scroll" role="region" aria-labelledby="products-title" tabindex="0">
+        <table class="data-table">
+          <caption>Усі товари каталогу (8 позицій)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Назва</th>
+              <th scope="col">Категорія</th>
+              <th scope="col">Ціна</th>
+              <th scope="col">На складі, шт.</th>
+              <th scope="col">Наявність</th>
+              <th scope="col">Дії</th>
+            </tr>
+          </thead>
+          <tbody>
+              <tr>
+                <th scope="row">Насіння томату «Бичаче серце»</th>
+                <td>Насіння</td>
+                <td class="data-table__num"><data value="35">35 ₴</data></td>
+                <td class="data-table__num"><data value="120">120</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=1">Редагувати<span class="visually-hidden"> «Насіння томату «Бичаче серце»»</span></a>
+                    <a href="./details.html?id=1">Переглянути<span class="visually-hidden"> «Насіння томату «Бичаче серце»»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Ґрунт універсальний, 10 л</th>
+                <td>Ґрунти та добрива</td>
+                <td class="data-table__num"><data value="89">89 ₴</data></td>
+                <td class="data-table__num"><data value="40">40</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=2">Редагувати<span class="visually-hidden"> «Ґрунт універсальний, 10 л»</span></a>
+                    <a href="./details.html?id=2">Переглянути<span class="visually-hidden"> «Ґрунт універсальний, 10 л»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Секатор садовий з храповим механізмом</th>
+                <td>Інструменти</td>
+                <td class="data-table__num"><data value="349">349 ₴</data></td>
+                <td class="data-table__num"><data value="15">15</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=3">Редагувати<span class="visually-hidden"> «Секатор садовий з храповим механізмом»</span></a>
+                    <a href="./details.html?id=3">Переглянути<span class="visually-hidden"> «Секатор садовий з храповим механізмом»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Лійка пластикова з розсіювачем, 5 л</th>
+                <td>Полив</td>
+                <td class="data-table__num"><data value="219">219 ₴</data></td>
+                <td class="data-table__num"><data value="0">0</data></td>
+                <td>ні</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=4">Редагувати<span class="visually-hidden"> «Лійка пластикова з розсіювачем, 5 л»</span></a>
+                    <a href="./details.html?id=4">Переглянути<span class="visually-hidden"> «Лійка пластикова з розсіювачем, 5 л»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Саджанець яблуні «Голден Делішес»</th>
+                <td>Саджанці та цибулини</td>
+                <td class="data-table__num"><data value="280">280 ₴</data></td>
+                <td class="data-table__num"><data value="12">12</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=5">Редагувати<span class="visually-hidden"> «Саджанець яблуні «Голден Делішес»»</span></a>
+                    <a href="./details.html?id=5">Переглянути<span class="visually-hidden"> «Саджанець яблуні «Голден Делішес»»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Насіння огірка «Ніжинський»</th>
+                <td>Насіння</td>
+                <td class="data-table__num"><data value="28">28 ₴</data></td>
+                <td class="data-table__num"><data value="200">200</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=6">Редагувати<span class="visually-hidden"> «Насіння огірка «Ніжинський»»</span></a>
+                    <a href="./details.html?id=6">Переглянути<span class="visually-hidden"> «Насіння огірка «Ніжинський»»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Добриво комплексне NPK 16-16-16, 1 кг</th>
+                <td>Ґрунти та добрива</td>
+                <td class="data-table__num"><data value="129">129 ₴</data></td>
+                <td class="data-table__num"><data value="25">25</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=7">Редагувати<span class="visually-hidden"> «Добриво комплексне NPK 16-16-16, 1 кг»</span></a>
+                    <a href="./details.html?id=7">Переглянути<span class="visually-hidden"> «Добриво комплексне NPK 16-16-16, 1 кг»</span></a>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <th scope="row">Цибулини тюльпанів «Рожевий світанок», 10 шт.</th>
+                <td>Саджанці та цибулини</td>
+                <td class="data-table__num"><data value="150">150 ₴</data></td>
+                <td class="data-table__num"><data value="30">30</data></td>
+                <td>так</td>
+                <td>
+                  <div class="row-actions">
+                    <a href="./admin-edit.html?id=8">Редагувати<span class="visually-hidden"> «Цибулини тюльпанів «Рожевий світанок», 10 шт.»</span></a>
+                    <a href="./details.html?id=8">Переглянути<span class="visually-hidden"> «Цибулини тюльпанів «Рожевий світанок», 10 шт.»</span></a>
+                  </div>
+                </td>
+              </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-page__section" id="add-product" aria-labelledby="add-product-title">
+      <h2 id="add-product-title">Додати товар</h2>
+      <p>Поля без позначки «необов'язково» в підказці потрібно заповнити. Помилки показуються після виходу з поля і зникають, щойно значення виправлено.</p>
+      <div class="error-summary" id="product-form-errors" tabindex="-1" hidden></div>
+      <form class="form product-form" id="product-form" action="./admin.html" method="get">
+        <fieldset class="form__group">
+          <legend class="form__legend">Основні дані</legend>
+          <p class="form__field">
+            <label class="form__label" for="product-form-title">Назва товару</label>
+            <input class="form__input" type="text" id="product-form-title" name="title" required minlength="3" maxlength="80" autocomplete="off" aria-describedby="product-form-title-hint product-form-title-error">
+            <span class="form__hint" id="product-form-title-hint">Від 3 до 80 символів. Назва має бути унікальною в каталозі.</span>
+            <span class="form__error" id="product-form-title-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-sku">Артикул</label>
+            <input class="form__input" type="text" id="product-form-sku" name="sku" required pattern="[A-Z]{2}-[0-9]{4}" maxlength="7" autocomplete="off" data-pattern-message="Артикул: дві великі латинські літери, дефіс і чотири цифри, наприклад NS-0001" aria-describedby="product-form-sku-hint product-form-sku-error">
+            <span class="form__hint" id="product-form-sku-hint">Формат: дві великі латинські літери, дефіс і чотири цифри, наприклад NS-0001.</span>
+            <span class="form__error" id="product-form-sku-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-category">Категорія</label>
+            <select class="form__input" id="product-form-category" name="category" required data-missing-message="Оберіть категорію товару" aria-describedby="product-form-category-error">
+            <option value="">— Оберіть категорію —</option>
+              <option value="seeds">Насіння</option>
+              <option value="seedlings">Саджанці та цибулини</option>
+              <option value="soil">Ґрунти та добрива</option>
+              <option value="tools">Інструменти</option>
+              <option value="watering">Полив</option>
+              <option value="greenhouse">Теплиці та укриття</option>
+          </select>
+            <span class="form__error" id="product-form-category-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-price">Ціна, ₴</label>
+            <input class="form__input" type="number" id="product-form-price" name="price" required min="1" max="50000" step="0.01" aria-describedby="product-form-price-hint product-form-price-error">
+            <span class="form__hint" id="product-form-price-hint">Від 1 до 50 000 грн, копійки через крапку, наприклад 35.50.</span>
+            <span class="form__error" id="product-form-price-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-old-price">Ціна до знижки, ₴</label>
+            <input class="form__input" type="number" id="product-form-old-price" name="oldPrice" min="1" max="50000" step="0.01" aria-describedby="product-form-old-price-hint product-form-old-price-error">
+            <span class="form__hint" id="product-form-old-price-hint">Необов'язково. Якщо є знижка - більша за поточну ціну.</span>
+            <span class="form__error" id="product-form-old-price-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-stock">Кількість на складі, шт.</label>
+            <input class="form__input" type="number" id="product-form-stock" name="stock" required min="0" max="10000" step="1" aria-describedby="product-form-stock-hint product-form-stock-error">
+            <span class="form__hint" id="product-form-stock-hint">Для товару «Є в наявності» - більше 0, інакше 0.</span>
+            <span class="form__error" id="product-form-stock-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-added-at">Дата надходження</label>
+            <input class="form__input" type="date" id="product-form-added-at" name="addedAt" required min="2020-01-01" max="2026-12-31" aria-describedby="product-form-added-at-hint product-form-added-at-error">
+            <span class="form__hint" id="product-form-added-at-hint">Не раніше 1 січня 2020 р. і не пізніше сьогодні.</span>
+            <span class="form__error" id="product-form-added-at-error"></span>
+          </p>
+        </fieldset>
+
+        <fieldset class="form__group">
+          <legend class="form__legend">Опис і наявність</legend>
+          <p class="form__field">
+            <label class="form__label" for="product-form-image">Зображення товару</label>
+            <input class="form__input" type="file" id="product-form-image" name="image" accept="image/jpeg,image/png,image/webp" required data-missing-message="Оберіть фото товару" aria-describedby="product-form-image-hint product-form-image-error">
+            <span class="form__hint" id="product-form-image-hint">Формати JPEG, PNG або WebP.</span>
+            <span class="form__error" id="product-form-image-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-image-alt">Опис зображення</label>
+            <input class="form__input" type="text" id="product-form-image-alt" name="imageAlt" required minlength="5" maxlength="150" autocomplete="off" aria-describedby="product-form-image-alt-hint product-form-image-alt-error">
+            <span class="form__hint" id="product-form-image-alt-hint">Що зображено на фото (для тих, хто його не бачить), а не назва товару.</span>
+            <span class="form__error" id="product-form-image-alt-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-summary">Короткий опис для картки</label>
+            <input class="form__input" type="text" id="product-form-summary" name="summary" required minlength="10" maxlength="80" autocomplete="off" aria-describedby="product-form-summary-hint product-form-summary-error">
+            <span class="form__hint" id="product-form-summary-hint">Одне речення від 10 до 80 символів.</span>
+            <span class="form__error" id="product-form-summary-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-price-unit">Уточнення до ціни</label>
+            <input class="form__input" type="text" id="product-form-price-unit" name="priceUnit" maxlength="40" autocomplete="off" aria-describedby="product-form-price-unit-hint product-form-price-unit-error">
+            <span class="form__hint" id="product-form-price-unit-hint">Необов'язково, наприклад «за пакет (0,2 г)».</span>
+            <span class="form__error" id="product-form-price-unit-error"></span>
+          </p>
+          <p class="form__field">
+            <label class="form__label" for="product-form-description">Опис</label>
+            <textarea class="form__input form__input--textarea" id="product-form-description" name="description" required minlength="20" maxlength="500" rows="5" aria-describedby="product-form-description-hint product-form-description-error"></textarea>
+            <span class="form__hint" id="product-form-description-hint">Від 20 до 500 символів: сорт, призначення, особливості.</span>
+            <span class="form__error" id="product-form-description-error"></span>
+          </p>
+          <fieldset class="form__group form__group--nested">
+            <legend class="form__legend">Сезони посадки або використання</legend>
+            <div class="form__options">
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-form-season-spring" name="seasons" value="spring" aria-describedby="product-form-seasons-error">
+                  <label for="product-form-season-spring">Весна</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-form-season-summer" name="seasons" value="summer" aria-describedby="product-form-seasons-error">
+                  <label for="product-form-season-summer">Літо</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-form-season-autumn" name="seasons" value="autumn" aria-describedby="product-form-seasons-error">
+                  <label for="product-form-season-autumn">Осінь</label>
+                </span>
+                <span class="form__option">
+                  <input class="form__check" type="checkbox" id="product-form-season-winter" name="seasons" value="winter" aria-describedby="product-form-seasons-error">
+                  <label for="product-form-season-winter">Зима</label>
+                </span>
+            </div>
+            <span class="form__error" id="product-form-seasons-error"></span>
+          </fieldset>
+          <p class="form__field form__field--check">
+            <input class="form__check" type="checkbox" id="product-form-in-stock" name="inStock" value="true">
+            <label for="product-form-in-stock">Є в наявності</label>
+          </p>
+        </fieldset>
+
+        <p class="form__actions">
+          <button class="button button--primary" type="submit">Додати</button>
+          <button class="button button--secondary" type="reset">Очистити</button>
+        </p>
+      </form>
+      <p class="form__status" id="product-form-status" aria-live="polite"></p>
+
+      <section class="preview" id="product-form-preview" aria-labelledby="product-form-preview-title" hidden>
+        <h2 id="product-form-preview-title">Попередній перегляд</h2>
+        <p>Так товар виглядатиме в каталозі. Поки сервера немає, дані нікуди не надсилаються, а каталог не змінюється.</p>
+        <ul class="catalog__list preview__list"></ul>
+        <h3>Об'єкт моделі (JSON для запиту POST у ЛР 15)</h3>
+        <pre class="preview__json"></pre>
+      </section>
+      <template id="product-card-template">
+        <li class="catalog__item">
+          <article class="product-card">
+            <h3 class="product-card__title"><a class="product-card__link" href="./details.html"></a></h3>
+            <img class="product-card__image"
+                 src="./images/favicon.svg"
+                 sizes="(max-width: 640px) 100vw, 400px"
+                 width="400" height="300"
+                 alt=""
+                 loading="lazy">
+            <div class="product-card__about">
+              <p class="product-card__summary"></p>
+              <button class="product-card__toggle" type="button" data-action="toggle-description" aria-expanded="false"><span class="product-card__toggle-text">Показати опис</span><span class="visually-hidden"></span></button>
+              <p class="product-card__description" hidden></p>
+            </div>
+            <div class="product-card__footer">
+              <dl class="product-card__meta">
+                <div class="product-card__meta-item">
+                  <dt class="visually-hidden">Категорія</dt>
+                  <dd class="product-card__category"></dd>
+                </div>
+                <div class="product-card__meta-item">
+                  <dt class="visually-hidden">Наявність</dt>
+                  <dd class="product-card__status"></dd>
+                </div>
+              </dl>
+              <dl class="product-card__details">
+                <div class="product-card__detail">
+                  <dt>Ціна</dt>
+                  <dd class="product-card__price"><data value="0"></data><span class="product-card__price-unit"></span></dd>
+                </div>
+                <div class="product-card__detail">
+                  <dt>На складі</dt>
+                  <dd class="product-card__stock"><data value="0"></data></dd>
+                </div>
+                <div class="product-card__detail">
+                  <dt>Надійшов</dt>
+                  <dd class="product-card__date"><time datetime="2026-01-01"></time></dd>
+                </div>
+              </dl>
+              <div class="product-card__actions">
+                <a class="product-card__more" href="./details.html">Детальніше<span class="visually-hidden"></span></a>
+                <button class="product-card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране<span class="visually-hidden"></span></button>
+              </div>
+            </div>
+          </article>
+        </li>
+      </template>
+    </section>
+  </main>
+
+  <footer class="site-footer page__footer" id="contacts">
+    <div class="site-footer__section">
+      <h2>Контакти</h2>
+      <address class="site-footer__contacts">
+        Пошта: <a href="mailto:shop@hryadka.example">shop@hryadka.example</a><br>
+        Телефон: <a href="tel:+380000000000">+38 (000) 000-00-00</a>
+      </address>
+    </div>
+    <ul class="site-footer__links">
+      <li><a href="./admin.html" aria-current="page">Адміністрування</a></li>
+      <li><a href="#top">Нагору</a></li>
+    </ul>
+    <p class="site-footer__copyright">
+      <small>© <time datetime="2026">2026</time> Конопля Іван, група ІН-42/1. Навчальний проєкт з дисципліни «Клієнтські технології Web-програмування».</small>
+    </p>
+  </footer>
+</body>
+</html>

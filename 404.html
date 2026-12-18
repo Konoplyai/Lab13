@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сторінку не знайдено — Грядка</title>
+  <meta name="description" content="Сторінку не знайдено: такої адреси в магазині «Грядка» немає.">
+  <meta name="robots" content="noindex">
+  <meta name="author" content="Конопля Іван, ІН-42/1">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/main.css">
+</head>
+<body class="page">
+  <a class="skip-link" href="#main">Перейти до основного вмісту</a>
+  <header class="site-header page__header" id="top">
+    <p class="site-header__brand">
+      <a href="./index.html" class="site-header__logo">Грядка</a> — інтернет-магазин товарів для саду й городу
+    </p>
+    <nav class="site-nav" aria-label="Основна навігація">
+      <ul class="site-nav__list">
+        <li><a href="./index.html">Каталог</a></li>
+        <li><a href="./about.html">Про проєкт</a></li>
+      </ul>
+    </nav>
+    <form class="site-header__search search-form" action="./index.html" method="get" role="search" aria-label="Пошук товарів">
+      <label class="visually-hidden" for="site-search">Пошук товарів за назвою</label>
+      <input class="search-form__input" type="search" id="site-search" name="query" placeholder="Пошук товарів" autocomplete="off">
+      <button class="button button--primary search-form__button" type="submit">Знайти</button>
+    </form>
+  </header>
+
+  <main class="not-found page__main" id="main">
+    <h1>Сторінку не знайдено</h1>
+    <p class="not-found__lead">
+      Такої адреси в магазині «Грядка» немає. Можливо, товар уже прибрали з каталогу або в посиланні помилка.
+    </p>
+    <p><a href="./index.html">Перейти до каталогу</a></p>
+  </main>
+
+  <footer class="site-footer page__footer" id="contacts">
+    <div class="site-footer__section">
+      <h2>Контакти</h2>
+      <address class="site-footer__contacts">
+        Пошта: <a href="mailto:shop@hryadka.example">shop@hryadka.example</a><br>
+        Телефон: <a href="tel:+380000000000">+38 (000) 000-00-00</a>
+      </address>
+    </div>
+    <ul class="site-footer__links">
+      <li><a href="./admin.html">Адміністрування</a></li>
+      <li><a href="#top">Нагору</a></li>
+    </ul>
+    <p class="site-footer__copyright">
+      <small>© <time datetime="2026">2026</time> Конопля Іван, група ІН-42/1. Навчальний проєкт з дисципліни «Клієнтські технології Web-програмування».</small>
+    </p>
+  </footer>
+</body>
+</html>
