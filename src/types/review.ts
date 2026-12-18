@@ -16,3 +16,17 @@ export interface Review {
   comment: string;
   agree: boolean;
 }
+
+/**
+ * Опублікований відгук для блоку «Відгуки» на сторінці деталей (ЛР 13).
+ * На відміну від Review (дані форми), не містить пошти й телефону: це те,
+ * що віддає сервер усім відвідувачам.
+ */
+export interface ProductReview {
+  readonly id: number;
+  productId: number;
+  authorName: string;
+  rating: Rating;
+  comment: string;
+  createdAt: string; // РРРР-ММ-ДД
+}
