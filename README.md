@@ -1,6 +1,6 @@
 # Грядка — сайт каталогу товарів для саду й городу
 
-**Клієнтські технології Web-програмування. Лабораторна робота №12.** Типізація роботи з DOM і подіями: завершення переведення проєкту на TypeScript.
+**Клієнтські технології Web-програмування. Лабораторна робота №13.** Асинхронний сервіс даних: проміси, async/await, скасування та обробка помилок.
 
 Виконав: Конопля Іван, ІН-42/1.
 
@@ -22,7 +22,7 @@
 ## Структура
 
 ```
-Lab12/
+Lab13/
 ├── package.json, package-lock.json, tsconfig.json
 ├── src/             (вихідний код TypeScript)
 ├── js/              (результат компіляції, не редагувати)
@@ -48,6 +48,49 @@ Lab12/
 
 Ілюстрації товарів і відео створено для цього проєкту на основі емодзі зі шрифту Segoe UI Emoji (Microsoft, Windows); фото зі сторонніх сайтів не використовуються.
 
+## Асинхронний сервіс даних (ЛР 13)
+
+Сторінки каталогу й деталей більше не імпортують `data.ts`: дані повертає сервіс `ProductService` із затримкою, у вигляді тексту JSON і з можливими збоями. Модуль даних імпортують лише точки створення сервісу (`main.ts`, `details-page.ts`). У ЛР 14 імітацію замінить клієнт REST API: зміниться один рядок, де створюється сервіс.
+
+| Модуль | Що в ньому |
+|---|---|
+| `src/types/review.ts` | `ProductReview` - опублікований відгук (без пошти й телефону) |
+| `src/errors.ts` | `ServiceError`, `NotFoundError` (з полем `id`), `isAbortError` |
+| `src/delay.ts` | `delay(ms, signal)` - затримка на промісі зі скасуванням до запуску й під час очікування |
+| `src/parse.ts` | `isRecord`, `isProduct` (усі поля, зокрема вкладені `specs`, `packages`, `seasons`), `isProductReview`, узагальнені `parseList`, `parseOne` |
+| `src/product-service.ts` | інтерфейс `ProductService`: `getProducts`, `getProduct`, `getProductsByCategory`, `searchProducts`, `getReviews`; кожен метод приймає `AbortSignal` |
+| `src/mock-service.ts` | `MockOptions`, `DEFAULT_MOCK_OPTIONS` (300-1200 мс, без збоїв), `createMockService`, `readMockOptions` |
+| `src/reviews-data.ts` | 6 відгуків для 3 товарів |
+| `src/latest-request.ts` | `createLatestRequest` (новий запит скасовує попередній), `withTimeout` |
+| `src/catalog-loader.ts` | `loadCatalog`: `role="status"` з «Завантаження…», `aria-busy`, тайм-аут 5 с, повідомлення про збій і тайм-аут |
+| `src/details-loader.ts` | `DetailsData`, `loadDetails`, `pickRelated` |
+
+**Каталог.** Пошук виконує сервіс (`searchProducts`), категорія, наявність і сортування застосовуються до отриманого списку чистими функціями з ЛР 9 без нового запиту. Введення відкладається `debounce` (250 мс), кожен новий запит скасовує попередній, запит обмежено 5 секундами. Скасування нічого не показує; збій і тайм-аут показують різні повідомлення, подробиці - у консолі.
+
+**Сторінка деталей** (варіант 6, адаптований до каталогу): товар і відгуки запитуються паралельно через `Promise.allSettled`, схожі товари - після отримання товару: та сама категорія з ціною в межах ±30 %, до трьох карток без поточного.
+
+```
+getProduct  ───────┐
+getReviews  ───────┴► getProductsByCategory ─► ≈ 2 затримки замість 3
+```
+
+Якщо відгуки не завантажилися, сторінка показує товар із написом «Відгуки тимчасово недоступні»; порожній масив - «Відгуків поки немає». `NotFoundError` показує «Позицію не знайдено». Час завантаження сторінки виводиться в консоль.
+
+**Режим налагодження** - параметри адреси: `?delay=500` (фіксована затримка, мс), `?failureRate=0.5` (імовірність збою 0-1). Некоректні значення ігноруються. Приклади: [index.html?failureRate=1](https://konoplyai.github.io/Lab13/index.html?failureRate=1), [index.html?delay=8000](https://konoplyai.github.io/Lab13/index.html?delay=8000) (тайм-аут), [details.html?id=1&delay=500](https://konoplyai.github.io/Lab13/details.html?id=1&delay=500), [details.html?id=999](https://konoplyai.github.io/Lab13/details.html?id=999).
+
+**Перевірки.** Тимчасовий модуль `src/checks.ts` (19 перевірок: `delay`, сервіс, розбір JSON, `loadDetails`, `createLatestRequest`, `readMockOptions`) виконувався командою `npm run checks` без `Assertion failed` і видалений перед фінальним комітом. Три запити по 100 мс: послідовно ≈ 325 мс, паралельно ≈ 110 мс.
+
+**Експерименти** (результати - у звіті):
+
+| № | Що змінено | Результат |
+|---|---|---|
+| 1 | фрагменти про цикл подій у консолі | `1 5 3 4 2` і `A B C D E F`; власний фрагмент з двома `await` - як передбачено |
+| 2 | без скасування попереднього запиту, затримки 100-3000 мс | у полі «том», а каталог показує 14 товарів для «т» - стан гонитви |
+| 3 | `?failureRate=1`, `?delay=8000` | різні повідомлення: збій сервісу й «Сервер не відповідає понад 5 секунд» |
+| 4 | три послідовні `await` у `loadDetails`, `?delay=500` | ≈ 1530 мс замість ≈ 1020 мс |
+| 5 | `Promise.all` замість `Promise.allSettled`, `?failureRate=0.5` | будь-який збій, навіть відгуків, - уся сторінка показує помилку |
+| 6 | без `try/catch` у `loadCatalog`, `?failureRate=1` | `Uncaught (in promise) ServiceError`, каталог назавжди «Завантаження…» |
+
 ## TypeScript (ЛР 11)
 
 Вихідний код - у `src/`, каталог `js/`, який підключають сторінки, створює компілятор TypeScript 7 (`npx tsc`). Файли в `js/` не редагуються вручну. До ЛР 19, де з'явиться збирання, `js/` зберігається в репозиторії, бо GitHub Pages публікує сайт з гілки `main` без кроку збирання; перед кожним комітом виконується `npm run build`.
@@ -65,7 +108,7 @@ npm run typecheck    # лише перевірка типів (tsc --noEmit)
 |---|---|
 | `src/types/product.ts` | `CATEGORIES`, `Category`, `SEASONS`, `Season`, `ProductSpec`, `ProductPackage`, `Product`, `NewProduct = Omit<Product, 'id'>` |
 | `src/types/filter-state.ts` | `SORT_KEYS`, `SortKey`, `FilterState`, `DEFAULT_STATE` |
-| `src/types/review.ts` | `RATINGS`, `Rating`, `Review` |
+| `src/types/review.ts` | `RATINGS`, `Rating`, `Review`, `ProductReview` (ЛР 13) |
 | `src/types/validation.ts` | `FieldValue`, `ValidationContext`, `Validator` |
 | `src/data.ts` | `products: readonly Product[]` |
 | `src/format.ts` | `pluralize` зі звуженням `LDMLPluralRule`, `formatCategory` з вичерпною перевіркою `never` |
@@ -176,4 +219,4 @@ npm run typecheck    # лише перевірка типів (tsc --noEmit)
 
 ## Сайт
 
-https://konoplyai.github.io/Lab12/
+https://konoplyai.github.io/Lab13/

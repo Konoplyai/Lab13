@@ -2,13 +2,12 @@
   "name": "hryadka-catalog",
   "version": "1.0.0",
   "private": true,
-  "description": "Грядка - каталог товарів для саду й городу (Клієнтські технології Web-програмування, ЛР 11)",
+  "description": "Грядка - каталог товарів для саду й городу (Клієнтські технології Web-програмування, ЛР 13)",
   "type": "module",
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "typecheck": "tsc --noEmit",
-    "checks": "tsc && node js/checks.js"
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "typescript": "^7.0.2"
