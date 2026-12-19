@@ -1,21 +1,22 @@
 /**
- * Точка входу сторінки каталогу: знаходить елементи, зберігає стан,
- * реєструє обробники й викликає функції інших модулів. Сторінка завжди
- * відповідає формулі: відображення = render(applyFilters(дані, стан)).
+ * Точка входу сторінки каталогу: створює сервіс, знаходить елементи,
+ * зберігає стан, реєструє обробники й викликає функції інших модулів.
+ * Дані більше не імпортуються сторінкою: їх повертає сервіс із затримкою.
  */
 import { products } from './data.js';
+import { reviews } from './reviews-data.js';
+import { createMockService } from './mock-service.js';
+import { loadCatalog, showItems } from './catalog-loader.js';
+import type { CatalogRenderOptions, CatalogView } from './catalog-loader.js';
 import { requireElement } from './dom.js';
-import { renderCatalog } from './catalog.js';
 import { handleCatalogClick } from './actions.js';
-import { formatFavoritesCount, formatFoundCount } from './format.js';
-import { applyFilters, calculateStats, countByCategory } from './collection.js';
-import { renderStats } from './stats.js';
+import { formatFavoritesCount } from './format.js';
 import { debounce } from './debounce.js';
 import { DEFAULT_STATE } from './types/filter-state.js';
 import type { FilterState } from './types/filter-state.js';
+import type { Product } from './types/product.js';
 import {
   buildFilterUrl,
-  describeEmptyResult,
   getFilterControls,
   parseFilterState,
   readFilterState,
@@ -23,44 +24,56 @@ import {
 } from './filters.js';
 
 const SEARCH_DELAY_MS = 250;
-const NO_PRODUCTS_MESSAGE = 'У каталозі поки немає товарів.';
+
+const service = createMockService(products, reviews);
 
 const form = requireElement('#filters-form', HTMLFormElement);
-const list = requireElement('#catalog-list', HTMLUListElement);
-const template = requireElement('#product-card-template', HTMLTemplateElement);
-const foundCount = requireElement('#catalog-count', HTMLParagraphElement);
-const statsList = requireElement('#stats-list', HTMLDListElement);
 const favoritesCounter = requireElement('#favorites-counter', HTMLParagraphElement);
 const controls = getFilterControls(form);
+const view: CatalogView = {
+  list: requireElement('#catalog-list', HTMLUListElement),
+  template: requireElement('#product-card-template', HTMLTemplateElement),
+  status: requireElement('#catalog-count', HTMLParagraphElement),
+  statsList: requireElement('#stats-list', HTMLDListElement),
+  baseHref: window.location.href,
+};
 
 // Стан інтерфейсу - один об'єкт; початкове значення - з адреси (або DEFAULT_STATE)
 let state: FilterState = parseFilterState(window.location.search);
+// Останній отриманий від сервісу список (результат пошуку)
+let loaded: readonly Product[] = [];
 const favorites = new Set<number>();
+const renderOptions: CatalogRenderOptions = { favorites, resetFormId: form.id };
 writeFilterState(controls, state);
 
-/** Єдина функція оновлення: обробка даних за станом і повний рендер. */
-function update(): void {
-  const items = applyFilters(products, state);
-  const hasProducts = products.length > 0;
-  renderCatalog(items, list, template, window.location.href, {
-    favorites,
-    query: state.query,
-    // Якщо товарів немає взагалі, скидати фільтри безглуздо - повідомлення без кнопки
-    emptyMessage: hasProducts ? describeEmptyResult(state) : NO_PRODUCTS_MESSAGE,
-    resetFormId: hasProducts ? form.id : null,
-  });
-  renderStats(statsList, calculateStats(items), countByCategory(items));
-  foundCount.textContent = formatFoundCount(items.length);
+function saveUrl(): void {
   window.history.replaceState(null, '', buildFilterUrl(state, window.location.href));
 }
 
-function setState(nextState: FilterState): void {
-  state = nextState;
-  update();
+/** Новий запит до сервісу: змінився пошуковий запит або скинуто фільтри. */
+async function reload(): Promise<void> {
+  saveUrl();
+  const items = await loadCatalog(service, view, state, renderOptions);
+  if (items !== null) {
+    loaded = items;
+  }
+}
+
+/** Категорія, наявність, сортування - без запиту, з уже отриманого списку. */
+function rerender(): void {
+  saveUrl();
+  showItems(view, state, loaded, renderOptions);
 }
 
 function applyForm(): void {
-  setState(readFilterState(new FormData(form)));
+  const next = readFilterState(new FormData(form));
+  const queryChanged = next.query !== state.query;
+  state = next;
+  if (queryChanged) {
+    void reload();
+  } else {
+    rerender();
+  }
 }
 
 function handleFavoriteToggle(id: number, pressed: boolean): void {
@@ -72,7 +85,7 @@ function handleFavoriteToggle(id: number, pressed: boolean): void {
   favoritesCounter.textContent = formatFavoritesCount(favorites.size);
 }
 
-// Пошук - з відкладенням, щоб не перебудовувати каталог на кожен символ
+// Пошук - з відкладенням, щоб не надсилати запит на кожен символ
 const applySearchLater = debounce(applyForm, SEARCH_DELAY_MS);
 
 form.addEventListener('input', (event) => {
@@ -96,15 +109,16 @@ form.addEventListener('submit', (event) => {
 
 // Під час події reset поля ще мають старі значення, тому стан - з константи
 form.addEventListener('reset', () => {
-  const resetFromEmptyState = list.contains(document.activeElement);
-  setState({ ...DEFAULT_STATE });
-  // Кнопка скидання в порожньому стані зникла разом зі старим рендером:
+  const resetFromEmptyState = view.list.contains(document.activeElement);
+  state = { ...DEFAULT_STATE };
+  void reload();
+  // Кнопка скидання в порожньому стані зникне разом зі старим рендером:
   // повертаємо фокус у поле пошуку, а не губимо його на <body>
   if (resetFromEmptyState) {
     controls.query.focus();
   }
 });
 
-list.addEventListener('click', (event) => handleCatalogClick(event, list, handleFavoriteToggle));
+view.list.addEventListener('click', (event) => handleCatalogClick(event, view.list, handleFavoriteToggle));
 
-update();
+void reload();
