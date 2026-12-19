@@ -5,7 +5,7 @@
  */
 import { products } from './data.js';
 import { reviews } from './reviews-data.js';
-import { createMockService } from './mock-service.js';
+import { createMockService, readMockOptions } from './mock-service.js';
 import { loadDetails } from './details-loader.js';
 import { NotFoundError } from './errors.js';
 import { requireElement } from './dom.js';
@@ -23,7 +23,8 @@ import {
 
 const FAILURE_TEXT = 'Не вдалося завантажити товар: сервіс тимчасово недоступний. Оновіть сторінку трохи пізніше.';
 
-const service = createMockService(products, reviews);
+// Режим налагодження: ?delay=мс і ?failureRate=0..1 в адресі сторінки
+const service = createMockService(products, reviews, readMockOptions(window.location.search));
 
 const root = requireElement('#product-root', HTMLDivElement);
 const productTemplate = requireElement('#product-template', HTMLTemplateElement);

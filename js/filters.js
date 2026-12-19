@@ -36,6 +36,8 @@ export function parseFilterState(search) {
         sort: isSortKey(sort) ? sort : DEFAULT_STATE.sort,
     };
 }
+/** Параметри адреси для режиму налагодження сервісу (readMockOptions). */
+const DEBUG_PARAMS = ['delay', 'failureRate'];
 /** Адреса сторінки зі станом у параметрах; значення за замовчуванням не записуються. */
 export function buildFilterUrl(state, href) {
     const url = new URL(href);
@@ -51,6 +53,13 @@ export function buildFilterUrl(state, href) {
     }
     if (state.sort !== DEFAULT_STATE.sort) {
         params.set('sort', state.sort);
+    }
+    // Параметри режиму налагодження (ЛР 13) не належать до стану фільтрів, але зберігаються
+    for (const name of DEBUG_PARAMS) {
+        const value = url.searchParams.get(name);
+        if (value !== null) {
+            params.set(name, value);
+        }
     }
     url.search = params.toString();
     return url.href;

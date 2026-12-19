@@ -5,7 +5,7 @@
  */
 import { products } from './data.js';
 import { reviews } from './reviews-data.js';
-import { createMockService } from './mock-service.js';
+import { createMockService, readMockOptions } from './mock-service.js';
 import { loadCatalog, showItems } from './catalog-loader.js';
 import { createLatestRequest } from './latest-request.js';
 import type { CatalogRenderOptions, CatalogView } from './catalog-loader.js';
@@ -26,7 +26,8 @@ import {
 
 const SEARCH_DELAY_MS = 250;
 
-const service = createMockService(products, reviews);
+// Режим налагодження: ?delay=мс і ?failureRate=0..1 в адресі сторінки
+const service = createMockService(products, reviews, readMockOptions(window.location.search));
 // Кожен новий запит каталогу скасовує попередній
 const nextSignal = createLatestRequest();
 

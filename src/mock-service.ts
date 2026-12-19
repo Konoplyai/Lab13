@@ -77,3 +77,37 @@ export function createMockService(
     },
   };
 }
+
+/** Ціле число мілісекунд 0-60000 з параметра адреси або null. */
+function readDelay(raw: string | null): number | null {
+  if (raw === null || !/^\d{1,5}$/.test(raw)) {
+    return null;
+  }
+  const value = Number(raw);
+  return value <= 60_000 ? value : null;
+}
+
+/** Імовірність збою від 0 до 1 з параметра адреси або null. */
+function readFailureRate(raw: string | null): number | null {
+  if (raw === null || raw.trim() === '') {
+    return null;
+  }
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 && value <= 1 ? value : null;
+}
+
+/**
+ * Режим налагодження: параметри адресного рядка ?delay=мс (фіксована
+ * затримка) і ?failureRate=0..1. Некоректні значення ігноруються -
+ * повертаються налаштування за замовчуванням.
+ */
+export function readMockOptions(search: string): MockOptions {
+  const params = new URLSearchParams(search);
+  const fixedDelay = readDelay(params.get('delay'));
+  const failureRate = readFailureRate(params.get('failureRate'));
+  return {
+    ...DEFAULT_MOCK_OPTIONS,
+    ...(fixedDelay === null ? {} : { minDelayMs: fixedDelay, maxDelayMs: fixedDelay }),
+    ...(failureRate === null ? {} : { failureRate }),
+  };
+}
