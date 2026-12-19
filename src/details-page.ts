@@ -46,6 +46,15 @@ function showFailure(): void {
   root.replaceChildren(message);
 }
 
+/**
+ * Вміст з'являється після завантаження, коли браузер уже не шукає якір
+ * з адреси (#reviews, #related) - прокручуємо до нього самі.
+ */
+function scrollToHash(): void {
+  const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+  target?.scrollIntoView();
+}
+
 async function showPage(rawId: string | null): Promise<void> {
   const id = rawId === null ? null : parseId(rawId);
   if (id === null) {
@@ -64,6 +73,7 @@ async function showPage(rawId: string | null): Promise<void> {
     setUpReviewForm(requireElement('#review-form', HTMLFormElement, article), data.product);
     updateBreadcrumbs(breadcrumbs, result, window.location.href);
     document.title = buildPageTitle(data.product.title);
+    scrollToHash();
   } catch (error) {
     if (error instanceof NotFoundError) {
       showNotFound(rawId);

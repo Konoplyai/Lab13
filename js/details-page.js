@@ -33,6 +33,14 @@ function showFailure() {
     message.textContent = FAILURE_TEXT;
     root.replaceChildren(message);
 }
+/**
+ * Вміст з'являється після завантаження, коли браузер уже не шукає якір
+ * з адреси (#reviews, #related) - прокручуємо до нього самі.
+ */
+function scrollToHash() {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    target?.scrollIntoView();
+}
 async function showPage(rawId) {
     const id = rawId === null ? null : parseId(rawId);
     if (id === null) {
@@ -51,6 +59,7 @@ async function showPage(rawId) {
         setUpReviewForm(requireElement('#review-form', HTMLFormElement, article), data.product);
         updateBreadcrumbs(breadcrumbs, result, window.location.href);
         document.title = buildPageTitle(data.product.title);
+        scrollToHash();
     }
     catch (error) {
         if (error instanceof NotFoundError) {
