@@ -10,7 +10,11 @@ import { describeEmptyResult } from './filters.js';
 import { formatFoundCount } from './format.js';
 import { renderStats } from './stats.js';
 import { isAbortError } from './errors.js';
+import { withTimeout } from './latest-request.js';
 export const LOADING_TEXT = 'Завантаження…';
+/** Запит каталогу, що висить довше, для користувача гірший за помилку. */
+export const CATALOG_TIMEOUT_MS = 5000;
+export const TIMEOUT_TEXT = 'Сервер не відповідає понад 5 секунд. Перевірте з\'єднання й оновіть сторінку.';
 export const FAILURE_TEXT = 'Не вдалося завантажити каталог: сервіс тимчасово недоступний. Спробуйте оновити сторінку пізніше.';
 /** Стан завантаження: текст у role="status" і aria-busy на списку. */
 export function showLoading(view) {
@@ -45,19 +49,24 @@ export function showError(view, message = FAILURE_TEXT) {
  * список (щоб точка входу могла застосувати категорію й сортування без
  * нового запиту) або null, якщо завантаження не вдалося чи скасоване.
  * Усі помилки обробляються тут: проміс ніколи не відхиляється.
+ *
+ * signal - сигнал точки входу (новий запит скасовує попередній). Запит
+ * додатково обмежено тайм-аутом. Скасування ззовні нічого не показує;
+ * тайм-аут при нескасованому signal - це збій, про який треба повідомити.
  */
 export async function loadCatalog(service, view, state, options, signal) {
     showLoading(view);
     try {
-        const items = await service.searchProducts(state.query, signal);
+        const items = await service.searchProducts(state.query, withTimeout(signal, CATALOG_TIMEOUT_MS));
         showItems(view, state, items, options);
         return items;
     }
     catch (error) {
-        if (isAbortError(error) && signal?.aborted === true) {
-            return null; // скасовано: нові дані вже завантажуються
+        if (isAbortError(error) && signal.aborted) {
+            return null; // скасовано новим запитом: нові дані вже завантажуються
         }
-        showError(view);
+        const timedOut = error instanceof DOMException && error.name === 'TimeoutError';
+        showError(view, timedOut ? TIMEOUT_TEXT : FAILURE_TEXT);
         console.error(error);
         return null;
     }

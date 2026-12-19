@@ -7,6 +7,7 @@ import { products } from './data.js';
 import { reviews } from './reviews-data.js';
 import { createMockService } from './mock-service.js';
 import { loadCatalog, showItems } from './catalog-loader.js';
+import { createLatestRequest } from './latest-request.js';
 import { requireElement } from './dom.js';
 import { handleCatalogClick } from './actions.js';
 import { formatFavoritesCount } from './format.js';
@@ -15,6 +16,8 @@ import { DEFAULT_STATE } from './types/filter-state.js';
 import { buildFilterUrl, getFilterControls, parseFilterState, readFilterState, writeFilterState, } from './filters.js';
 const SEARCH_DELAY_MS = 250;
 const service = createMockService(products, reviews);
+// Кожен новий запит каталогу скасовує попередній
+const nextSignal = createLatestRequest();
 const form = requireElement('#filters-form', HTMLFormElement);
 const favoritesCounter = requireElement('#favorites-counter', HTMLParagraphElement);
 const controls = getFilterControls(form);
@@ -38,7 +41,7 @@ function saveUrl() {
 /** Новий запит до сервісу: змінився пошуковий запит або скинуто фільтри. */
 async function reload() {
     saveUrl();
-    const items = await loadCatalog(service, view, state, renderOptions);
+    const items = await loadCatalog(service, view, state, renderOptions, nextSignal());
     if (items !== null) {
         loaded = items;
     }
@@ -46,6 +49,11 @@ async function reload() {
 /** Категорія, наявність, сортування - без запиту, з уже отриманого списку. */
 function rerender() {
     saveUrl();
+    if (view.list.getAttribute('aria-busy') === 'true') {
+        // Відповідь ще не прийшла: новий запит скасує старий і врахує новий стан
+        void reload();
+        return;
+    }
     showItems(view, state, loaded, renderOptions);
 }
 function applyForm() {
