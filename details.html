@@ -10,7 +10,6 @@
   <link rel="icon" href="./images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/main.css">
   <script type="module" src="./js/details-page.js"></script>
-  <script type="module" src="./js/feedback.js"></script>
 </head>
 <body class="page">
   <a class="skip-link" href="#main">Перейти до основного вмісту</a>
@@ -41,7 +40,7 @@
     </nav>
 
     <div class="product-page__content" id="product-root">
-      <p class="product-page__loading">Завантаження товару…</p>
+      <p class="product-page__loading" role="status">Завантаження товару…</p>
     </div>
     <noscript>
       <p class="catalog__noscript">Сторінка товару будується засобами JavaScript. Увімкніть JavaScript у браузері або поверніться до <a href="./index.html">каталогу</a>.</p>
@@ -57,7 +56,9 @@
             <li><a href="#characteristics">Характеристики</a></li>
             <li><a href="#description">Опис</a></li>
             <li><a href="#packaging">Фасування й ціни</a></li>
+            <li><a href="#reviews">Відгуки покупців</a></li>
             <li><a href="#review">Відгук</a></li>
+            <li><a href="#related">Схожі товари</a></li>
           </ul>
         </nav>
 
@@ -94,6 +95,12 @@
             </table>
           </div>
         </section>
+
+          <section class="product__section product__reviews" id="reviews" aria-labelledby="reviews-title">
+            <h2 id="reviews-title">Відгуки покупців</h2>
+            <p class="product__reviews-note" hidden></p>
+            <ul class="reviews-list"></ul>
+          </section>
 
           <section class="product__section review" id="review" aria-labelledby="review-title">
             <h2 id="review-title">Відгук</h2>
@@ -176,6 +183,12 @@
             </form>
           </section>
 
+        <section class="product__section product__related" id="related" aria-labelledby="related-title">
+          <h2 id="related-title">Схожі товари</h2>
+          <p class="product__related-note" hidden>Схожих товарів у цій ціновій категорії поки немає.</p>
+          <ul class="catalog__list product__related-list"></ul>
+        </section>
+
         <p class="product__back"><a href="./index.html">Повернутися до каталогу</a></p>
       </article>
     </template>
@@ -186,6 +199,56 @@
         <p class="not-found__lead">Такого товару в каталозі немає: можливо, його прибрали або в адресі помилка.</p>
         <p><a href="./index.html">Перейти до каталогу</a></p>
       </section>
+    </template>
+
+    <!-- Картка для блоку «Схожі товари» (та сама, що в каталозі) -->
+    <template id="product-card-template">
+      <li class="catalog__item">
+        <article class="product-card">
+          <h3 class="product-card__title"><a class="product-card__link" href="./details.html"></a></h3>
+          <img class="product-card__image"
+               src="./images/favicon.svg"
+               sizes="(max-width: 640px) 100vw, 400px"
+               width="400" height="300"
+               alt=""
+               loading="lazy">
+          <div class="product-card__about">
+            <p class="product-card__summary"></p>
+            <button class="product-card__toggle" type="button" data-action="toggle-description" aria-expanded="false"><span class="product-card__toggle-text">Показати опис</span><span class="visually-hidden"></span></button>
+            <p class="product-card__description" hidden></p>
+          </div>
+          <div class="product-card__footer">
+            <dl class="product-card__meta">
+              <div class="product-card__meta-item">
+                <dt class="visually-hidden">Категорія</dt>
+                <dd class="product-card__category"></dd>
+              </div>
+              <div class="product-card__meta-item">
+                <dt class="visually-hidden">Наявність</dt>
+                <dd class="product-card__status"></dd>
+              </div>
+            </dl>
+            <dl class="product-card__details">
+              <div class="product-card__detail">
+                <dt>Ціна</dt>
+                <dd class="product-card__price"><data value="0"></data><span class="product-card__price-unit"></span></dd>
+              </div>
+              <div class="product-card__detail">
+                <dt>На складі</dt>
+                <dd class="product-card__stock"><data value="0"></data></dd>
+              </div>
+              <div class="product-card__detail">
+                <dt>Надійшов</dt>
+                <dd class="product-card__date"><time datetime="2026-01-01"></time></dd>
+              </div>
+            </dl>
+            <div class="product-card__actions">
+              <a class="product-card__more" href="./details.html">Детальніше<span class="visually-hidden"></span></a>
+              <button class="product-card__favorite" type="button" data-action="favorite" aria-pressed="false">У вибране<span class="visually-hidden"></span></button>
+            </div>
+          </div>
+        </article>
+      </li>
     </template>
   </main>
 

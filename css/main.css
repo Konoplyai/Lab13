@@ -1468,6 +1468,37 @@
     max-inline-size: var(--text-width);
   }
 
+  /* --- Відгуки й схожі товари на сторінці деталей (ЛР 13) --- */
+  .reviews-list {
+    display: grid;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .review-item {
+    padding: var(--space-s) var(--space-m);
+    border-radius: var(--radius-m);
+    background-color: var(--color-surface-alt);
+  }
+
+  .review-item__meta {
+    margin: 0 0 var(--space-xs);
+    color: var(--color-text-muted);
+  }
+
+  .review-item__text {
+    margin: 0;
+    max-inline-size: var(--text-width);
+  }
+
+  .product__reviews-note,
+  .product__related-note,
+  .product-page__error {
+    color: var(--color-text-muted);
+  }
+
   /* --- Панель статистики (ЛР 9): плитки в сітці auto-fill --- */
   .stats__list {
     display: grid;

@@ -15,7 +15,9 @@ import {
 } from './format.js';
 import { requireElement } from './dom.js';
 import type { LookupResult } from './collection.js';
+import { createCard } from './card.js';
 import type { Product } from './types/product.js';
+import type { ProductReview } from './types/review.js';
 
 const SITE_NAME = 'Грядка';
 
@@ -172,4 +174,55 @@ export function updateBreadcrumbs(list: HTMLOListElement, result: LookupResult, 
   categoryLink.textContent = formatCategory(item.category);
   current.textContent = item.title;
   current.href = buildDetailsUrl(item.id, baseHref);
+}
+
+/* ---------- Відгуки й схожі товари (ЛР 13) ---------- */
+
+export const REVIEWS_UNAVAILABLE = 'Відгуки тимчасово недоступні.';
+export const NO_REVIEWS = 'Відгуків поки немає. Будьте першим, хто поділиться враженнями!';
+
+function createReviewItem(review: ProductReview): HTMLLIElement {
+  const item = document.createElement('li');
+  item.className = 'review-item';
+  const meta = document.createElement('p');
+  meta.className = 'review-item__meta';
+  const date = document.createElement('time');
+  date.dateTime = review.createdAt;
+  date.textContent = formatDate(review.createdAt);
+  meta.append(`${review.authorName}, оцінка ${review.rating} з 5, `, date);
+  const text = document.createElement('p');
+  text.className = 'review-item__text';
+  text.textContent = review.comment;
+  item.append(meta, text);
+  return item;
+}
+
+/**
+ * null - відгуки не завантажилися (збій необов'язкових даних),
+ * порожній масив - відгуків справді немає. Це різні стани для людини.
+ */
+export function renderReviews(article: HTMLElement, reviews: readonly ProductReview[] | null): void {
+  const note = requireElement('.product__reviews-note', HTMLParagraphElement, article);
+  const list = requireElement('.reviews-list', HTMLUListElement, article);
+  if (reviews === null || reviews.length === 0) {
+    note.textContent = reviews === null ? REVIEWS_UNAVAILABLE : NO_REVIEWS;
+    note.hidden = false;
+    list.replaceChildren();
+    return;
+  }
+  note.hidden = true;
+  list.replaceChildren(...reviews.map(createReviewItem));
+}
+
+/** Блок «Схожі товари»: до трьох карток createCard без поточного товару. */
+export function renderRelated(
+  article: HTMLElement,
+  related: readonly Product[],
+  cardTemplate: HTMLTemplateElement,
+  baseHref: string,
+): HTMLUListElement {
+  const list = requireElement('.product__related-list', HTMLUListElement, article);
+  requireElement('.product__related-note', HTMLParagraphElement, article).hidden = related.length > 0;
+  list.replaceChildren(...related.map((item) => createCard(item, cardTemplate, baseHref)));
+  return list;
 }

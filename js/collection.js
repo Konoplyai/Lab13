@@ -115,7 +115,7 @@ export function findById(items, id) {
     return items.find((item) => item.id === id);
 }
 /** Параметр адреси - дані від користувача: лише додатне ціле без зайвих символів. */
-function parseId(rawId) {
+export function parseId(rawId) {
     return /^[1-9][0-9]{0,5}$/.test(rawId) ? Number(rawId) : null;
 }
 /**

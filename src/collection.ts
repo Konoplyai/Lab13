@@ -167,7 +167,7 @@ export function findById<T extends { readonly id: number }>(
 }
 
 /** Параметр адреси - дані від користувача: лише додатне ціле без зайвих символів. */
-function parseId(rawId: string): number | null {
+export function parseId(rawId: string): number | null {
   return /^[1-9][0-9]{0,5}$/.test(rawId) ? Number(rawId) : null;
 }
 

@@ -1,11 +1,9 @@
 /**
- * Точка входу форми відгуку на сторінці деталей. Форму створює
- * details-page.ts із шаблону; модулі виконуються в порядку підключення,
- * тож на момент запуску форма вже є. Для стану «позицію не знайдено»
- * форми немає - і перевіряти нічого, тому тут не requireElement, а
- * querySelector з перевіркою instanceof.
+ * Форма відгуку на сторінці деталей. З ЛР 13 товар завантажується
+ * асинхронно, тож форма з'являється не одразу: details-page.ts викликає
+ * setUpReviewForm після рендеру товару. Для стану «позицію не знайдено»
+ * форми немає - і налаштовувати нічого.
  */
-import { products } from './data.js';
 import { requireElement } from './dom.js';
 import { REVIEW_RULES } from './validators.js';
 import {
@@ -17,17 +15,18 @@ import {
   validateForm,
 } from './form-validation.js';
 import type { RuleContext } from './form-validation.js';
+import type { Product } from './types/product.js';
 import { readFormValues } from './form-data.js';
 import { readText } from './form-values.js';
 import { todayIso } from './dates.js';
 
 const RULES = toLookup(REVIEW_RULES);
 
-function setUpReviewForm(form: HTMLFormElement): void {
+export function setUpReviewForm(form: HTMLFormElement, product: Product): void {
   const summary = requireElement('#review-form-errors', HTMLDivElement);
   const status = requireElement('#review-form-status', HTMLParagraphElement);
   const getContext = (): RuleContext => ({
-    items: products, currentId: null, today: todayIso(new Date()), values: readFormValues(form),
+    items: [product], currentId: null, today: todayIso(new Date()), values: readFormValues(form),
   });
 
   form.noValidate = true;
@@ -55,9 +54,4 @@ function setUpReviewForm(form: HTMLFormElement): void {
     renderErrorSummary(summary, []);
     status.textContent = '';
   });
-}
-
-const form = document.querySelector('#review-form');
-if (form instanceof HTMLFormElement) {
-  setUpReviewForm(form);
 }
